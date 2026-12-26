@@ -335,7 +335,7 @@ def render_index():
       <div class="flex items-center gap-2"><i class="fa-solid fa-microchip text-brand" aria-hidden="true"></i><span>Buildroot 2026.02 LTS - Linux 6.18 - QEMU aarch64</span></div>
       <div class="flex items-center gap-2"><i class="fa-solid fa-layer-group text-brand" aria-hidden="true"></i><span>4 séances + préparation + mini-projet</span></div>
     </div></div>
-    <div class="flex justify-center"><div class="os-hero-phone" role="img" aria-label="Un téléphone qui démarre : le journal du noyau défile à l'écran"><div class="os-hero-log" id="os-hero-log" aria-hidden="true"></div></div></div>
+    <div class="flex justify-center md:pr-12 pt-6"><div class="os-hero-phone" role="img" aria-label="Un téléphone qui démarre : le journal du noyau défile à l'écran"><div class="os-hero-log" id="os-hero-log" aria-hidden="true"></div></div></div>
     </div>'''
     page = re.sub(r'(<header class="on-dark[^>]*>\s*<div[^>]*>\s*<button id="theme-toggle".*?</button>).*?(\s*</div>\s*</header>)',
                   lambda m: m.group(1) + "\n    " + header + m.group(2), page, count=1, flags=re.S)
