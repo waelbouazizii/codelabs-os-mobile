@@ -564,6 +564,7 @@
   .quiz-option.is-correct { border-color: rgb(var(--green-600)); background: rgb(var(--green-50)); }
   .quiz-option.is-wrong { border-color: rgb(var(--rose-600)); background: rgb(var(--rose-50)); }
 </style>
+<link rel="stylesheet" href="assets/sims.css">
 </head>
 <body class="bg-gray-50 text-gray-900 antialiased">
 
@@ -821,6 +822,7 @@
 <li><strong>Allocation paresseuse :</strong> <code class="bg-gray-100 px-1.5 py-0.5 rounded text-sm">malloc</code> réserve des adresses ; la RAM n'est fournie qu'au premier accès à chaque page.</li>
 <li><strong>Copie sur écriture (copy-on-write) :</strong> après un <code class="bg-gray-100 px-1.5 py-0.5 rounded text-sm">fork</code>, parent et enfant partagent les mêmes pages tant que personne n'écrit. C'est ce qui rend <strong>Zygote</strong> efficace sur Android (codelab 1).</li>
 </ul>
+<div class="sim" data-sim="vmem"></div>
 
 </div>
 </section>
@@ -923,6 +925,7 @@
 </tbody>
 </table></div>
 <p class="text-gray-700 leading-relaxed mb-3">C'est pour cela qu'une application Android doit sauvegarder son état dans <code class="bg-gray-100 px-1.5 py-0.5 rounded text-sm">onStop()</code> : une fois en arrière-plan, elle peut être tuée à tout moment, sans prévenir.</p>
+<div class="sim" data-sim="pressure"></div>
 
 </div>
 </section>
@@ -1777,5 +1780,6 @@ adb shell cat /proc/$(adb shell pidof com.android.settings)/oom_score_adj</code>
 })();
 </script>
 
+<script src="assets/sims.js"></script>
 </body>
 </html>

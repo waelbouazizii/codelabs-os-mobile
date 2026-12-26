@@ -45,6 +45,8 @@ Pour un programme, un périphérique caractère est un **fichier** : on l'ouvre,
 
 Le noyau expose aussi les périphériques dans `/sys` (sysfs). Un démon (`mdev` dans votre système, `ueventd` sur Android) crée les fichiers de `/dev` quand un périphérique apparaît.
 
+<div class="sim" data-sim="syscall"></div>
+
 ## A.3 Le device tree
 
 Sur un PC, le matériel se découvre tout seul (PCI, ACPI). Sur un SoC ARM, la plupart des périphériques sont soudés à des adresses fixes, sans moyen de les découvrir. Le **device tree** est un fichier qui les décrit : adresse des registres, numéro d'interruption, horloges, et nom du pilote compatible.
@@ -86,6 +88,8 @@ Un téléphone contient vos données les plus sensibles, se perd facilement et e
 | Mises à jour | Correctifs de sécurité mensuels, mises à jour par modules (Mainline) | Les failles connues |
 
 **Contrôle d'accès discrétionnaire (DAC)** : le propriétaire d'un fichier décide des droits (`chmod`), et root peut tout faire. **Contrôle d'accès obligatoire (MAC)** : une politique centrale décide, que l'on soit root ou non. Linux classique utilise le DAC ; Android ajoute le MAC avec SELinux en mode **enforcing** depuis Android 5.
+
+<div class="sim" data-sim="access"></div>
 
 ## A.6 Quiz (à rendre avec le compte rendu)
 

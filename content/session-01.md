@@ -69,6 +69,8 @@ La communication entre couches et entre processus passe par **Binder**, un méca
 
 **iOS** suit la même logique avec d'autres noms : noyau XNU (Mach + BSD), Core OS, Core Services, Media, puis Cocoa Touch / SwiftUI pour les applications.
 
+<div class="sim" data-sim="stack"></div>
+
 ## A.3 Les quatre composants d'un Linux embarqué
 
 Sous les couches hautes, tout système Linux embarqué (un téléphone Android, une box, une borne de paiement) repose sur quatre composants :
@@ -97,6 +99,8 @@ Mise sous tension
 | PID 1 | `init` d'Android, piloté par les fichiers `init.rc` | `init` de BusyBox, piloté par `/etc/inittab` |
 | Services | `servicemanager`, `surfaceflinger`, puis **Zygote** qui démarre `system_server` | Scripts `/etc/init.d/S??*` lancés dans l'ordre par `/etc/init.d/rcS` |
 | Applications | Chaque application est un processus « cloné » depuis Zygote | Un shell sur la console série |
+
+<div class="sim" data-sim="boot"></div>
 
 ## A.5 OS généraliste ou OS temps réel ?
 

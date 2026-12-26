@@ -49,6 +49,8 @@ Conséquences importantes :
 - **Allocation paresseuse :** `malloc` réserve des adresses ; la RAM n'est fournie qu'au premier accès à chaque page.
 - **Copie sur écriture (copy-on-write) :** après un `fork`, parent et enfant partagent les mêmes pages tant que personne n'écrit. C'est ce qui rend **Zygote** efficace sur Android (codelab 1).
 
+<div class="sim" data-sim="vmem"></div>
+
 ## A.2 Mesurer la mémoire d'un processus
 
 | Mesure | Signification | Remarque |
@@ -83,6 +85,8 @@ Les OS mobiles utilisent à la place **zRAM** : une partie de la RAM sert de swa
 | En cache | 900 à 999 | Applications ouvertes puis quittées |
 
 C'est pour cela qu'une application Android doit sauvegarder son état dans `onStop()` : une fois en arrière-plan, elle peut être tuée à tout moment, sans prévenir.
+
+<div class="sim" data-sim="pressure"></div>
 
 ## A.5 Configurer un noyau
 

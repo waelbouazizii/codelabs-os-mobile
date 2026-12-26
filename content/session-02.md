@@ -42,6 +42,8 @@ Une tâche est toujours dans l'un de ces états :
 
 L'**ordonnanceur** décide quelle tâche prête passe en cours d'exécution, sur quel cœur et pour combien de temps. Ses objectifs se contredisent : équité, débit, réactivité, économie d'énergie. Sur mobile, s'ajoute une contrainte forte : l'interface doit produire une image toutes les 16 ms (60 Hz), voire 8 ms (120 Hz), sinon l'utilisateur voit des saccades.
 
+<div class="sim" data-sim="cores"></div>
+
 ## A.2 Les politiques d'ordonnancement de Linux
 
 | Politique | Priorité | Comportement | Usage |
@@ -79,6 +81,8 @@ Soit 1 pour n = 1, 0,828 pour n = 2, 0,780 pour n = 3, et environ 0,69 pour n gr
 
 **Earliest Deadline First (EDF)** : priorité dynamique, la tâche dont l'échéance est la plus proche passe en premier. Condition **nécessaire et suffisante** : U ≤ 1.
 
+<div class="sim" data-sim="sched"></div>
+
 ## A.5 L'inversion de priorité
 
 Trois tâches : H (haute priorité), M (moyenne), B (basse). B prend un verrou. H se réveille et veut le même verrou : H attend B. Mais M, qui n'a pas besoin du verrou, préempte B. Résultat : **H attend M**, une tâche moins prioritaire. C'est l'inversion de priorité.
@@ -86,6 +90,8 @@ Trois tâches : H (haute priorité), M (moyenne), B (basse). B prend un verrou. 
 Cas célèbre : la sonde Mars Pathfinder (1997) redémarrait sans cesse à cause de ce problème.
 
 **Solution : l'héritage de priorité.** Tant que B tient un verrou attendu par H, B hérite de la priorité de H. M ne peut plus préempter B, qui libère vite le verrou. Sous Linux, les mutex POSIX le permettent avec `PTHREAD_PRIO_INHERIT`.
+
+<div class="sim" data-sim="inversion"></div>
 
 ## A.6 PREEMPT_RT : rendre Linux temps réel
 
@@ -96,6 +102,8 @@ Dans un noyau Linux standard, certaines portions du noyau ne peuvent pas être i
 - le noyau devient préemptible presque partout.
 
 Le résultat n'est pas un système plus rapide en moyenne (souvent un peu moins), mais une **latence maximale bornée et beaucoup plus faible**. Après 20 ans de développement hors de l'arbre officiel, PREEMPT_RT est intégré au noyau Linux depuis la version 6.12 (fin 2024) : c'est désormais une simple option de configuration.
+
+<div class="sim" data-sim="latency"></div>
 
 ## A.7 Quiz (à rendre avec le compte rendu)
 

@@ -564,6 +564,7 @@
   .quiz-option.is-correct { border-color: rgb(var(--green-600)); background: rgb(var(--green-50)); }
   .quiz-option.is-wrong { border-color: rgb(var(--rose-600)); background: rgb(var(--rose-50)); }
 </style>
+<link rel="stylesheet" href="assets/sims.css">
 </head>
 <body class="bg-gray-50 text-gray-900 antialiased">
 
@@ -820,6 +821,7 @@
      +----------- BLOQUÉE &lt;--------------+
           l&#39;événement arrive</code></pre>
 <p class="text-gray-700 leading-relaxed mb-3">L'<strong>ordonnanceur</strong> décide quelle tâche prête passe en cours d'exécution, sur quel cœur et pour combien de temps. Ses objectifs se contredisent : équité, débit, réactivité, économie d'énergie. Sur mobile, s'ajoute une contrainte forte : l'interface doit produire une image toutes les 16 ms (60 Hz), voire 8 ms (120 Hz), sinon l'utilisateur voit des saccades.</p>
+<div class="sim" data-sim="cores"></div>
 
 </div>
 </section>
@@ -899,6 +901,7 @@
 
 <p class="text-gray-700 leading-relaxed mb-3">Soit 1 pour n = 1, 0,828 pour n = 2, 0,780 pour n = 3, et environ 0,69 pour n grand. Si le test échoue, on ne peut pas conclure : il faut calculer le temps de réponse de chaque tâche (voir le TD).</p>
 <p class="text-gray-700 leading-relaxed mb-3"><strong>Earliest Deadline First (EDF)</strong> : priorité dynamique, la tâche dont l'échéance est la plus proche passe en premier. Condition <strong>nécessaire et suffisante</strong> : U ≤ 1.</p>
+<div class="sim" data-sim="sched"></div>
 
 </div>
 </section>
@@ -909,6 +912,7 @@
 <p class="text-gray-700 leading-relaxed mb-3">Trois tâches : H (haute priorité), M (moyenne), B (basse). B prend un verrou. H se réveille et veut le même verrou : H attend B. Mais M, qui n'a pas besoin du verrou, préempte B. Résultat : <strong>H attend M</strong>, une tâche moins prioritaire. C'est l'inversion de priorité.</p>
 <p class="text-gray-700 leading-relaxed mb-3">Cas célèbre : la sonde Mars Pathfinder (1997) redémarrait sans cesse à cause de ce problème.</p>
 <p class="text-gray-700 leading-relaxed mb-3"><strong>Solution : l'héritage de priorité.</strong> Tant que B tient un verrou attendu par H, B hérite de la priorité de H. M ne peut plus préempter B, qui libère vite le verrou. Sous Linux, les mutex POSIX le permettent avec <code class="bg-gray-100 px-1.5 py-0.5 rounded text-sm">PTHREAD_PRIO_INHERIT</code>.</p>
+<div class="sim" data-sim="inversion"></div>
 
 </div>
 </section>
@@ -923,6 +927,7 @@
 <li>le noyau devient préemptible presque partout.</li>
 </ul>
 <p class="text-gray-700 leading-relaxed mb-3">Le résultat n'est pas un système plus rapide en moyenne (souvent un peu moins), mais une <strong>latence maximale bornée et beaucoup plus faible</strong>. Après 20 ans de développement hors de l'arbre officiel, PREEMPT_RT est intégré au noyau Linux depuis la version 6.12 (fin 2024) : c'est désormais une simple option de configuration.</p>
+<div class="sim" data-sim="latency"></div>
 
 </div>
 </section>
@@ -1736,5 +1741,6 @@ kill %1</code></pre>
 })();
 </script>
 
+<script src="assets/sims.js"></script>
 </body>
 </html>

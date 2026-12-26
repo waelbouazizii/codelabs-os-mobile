@@ -282,9 +282,41 @@ def render_page(s, panels):
     end = page.index("</main>")
     end = page.rindex("</div>", start, end)
     page = page[:start] + "\n" + "\n\n".join(sections) + "\n" + page[end:]
+    page = add_assets(page)
     # Remove the template's authoring comment.
     page = re.sub(r"<!--\s*Codelab skeleton template.*?-->\n", "", page, flags=re.S)
     return page
+
+
+ASSETS_CSS = '<link rel="stylesheet" href="assets/sims.css">\n</head>'
+ASSETS_JS = '<script src="assets/sims.js"></script>\n</body>'
+
+
+def add_assets(page):
+    return page.replace("</head>", ASSETS_CSS, 1).replace("</body>", ASSETS_JS, 1)
+
+
+SIM_CARDS = [
+    ("01", "boot", "Séance 1", "La séquence de démarrage", "De la ROM au shell, sur Linux embarqué puis sur Android."),
+    ("01", "stack", "Séance 1", "Suivre une photo dans la pile Android", "De l'application jusqu'au capteur, couche par couche."),
+    ("02", "cores", "Séance 2", "Cœurs big.LITTLE", "Où placer chaque thread pour tenir l'échéance sans vider la batterie."),
+    ("02", "sched", "Séance 2", "Simulateur RM et EDF", "Vos propres tâches, un diagramme de Gantt animé et les tests d'ordonnançabilité."),
+    ("02", "inversion", "Séance 2", "L'inversion de priorité", "Le bug de Mars Pathfinder, et l'héritage de priorité qui l'a corrigé."),
+    ("02", "latency", "Séance 2", "cyclictest en direct", "Noyau standard contre PREEMPT_RT, au repos et sous charge."),
+    ("03", "vmem", "Séance 3", "Défauts de page", "malloc ne donne pas de RAM : l'écriture, si."),
+    ("03", "pressure", "Séance 3", "LMKD et zRAM", "Ouvrez des applications jusqu'à ce que le téléphone doive en tuer une."),
+    ("04", "syscall", "Séance 4", "Le trajet d'un appel système", "De echo jusqu'à votre pilote /dev/iam, et retour."),
+    ("04", "access", "Séance 4", "DAC puis SELinux", "Pourquoi root ne suffit pas sur un téléphone."),
+]
+
+
+def sim_link(sid, sim):
+    md = (CONTENT / f"session-{sid}.md").read_text(encoding="utf-8")
+    panels = build_panels(sid, md)
+    for n, (_, _, body) in enumerate(panels, start=1):
+        if f'data-sim="{sim}"' in body:
+            return f"session-{sid}.html#step-{n}"
+    return f"session-{sid}.html"
 
 
 def render_index():
@@ -292,7 +324,8 @@ def render_index():
     page = re.sub(r"<title>.*?</title>", f"<title>{COURSE} - {CLASS}</title>", page, flags=re.S)
     page = re.sub(r'<meta name="description" content="[^"]*">',
                   f'<meta name="description" content="Codelabs du module {COURSE}, {CLASS}, Mastère professionnel Ingénierie des Applications Mobiles.">', page)
-    header = f'''<p class="text-xs uppercase tracking-wide text-gray-400">{CLASS} - Mastère professionnel Ingénierie des Applications Mobiles</p>
+    header = f'''<div class="flex flex-col md:flex-row md:items-center gap-8"><div class="flex-1">
+    <p class="text-xs uppercase tracking-wide text-gray-400">{CLASS} - Mastère professionnel Ingénierie des Applications Mobiles</p>
     <h1 class="text-2xl md:text-3xl font-medium mt-1">{COURSE}</h1>
     <p class="text-gray-300 mt-2">Architecture, ordonnancement et temps réel, mémoire, pilotes et sécurité - Buildroot, QEMU et l'émulateur Android</p>
     <div class="flex flex-wrap gap-4 mt-6 text-sm text-gray-300">
@@ -301,6 +334,8 @@ def render_index():
       <div class="flex items-center gap-2"><i class="fa-solid fa-location-dot text-brand" aria-hidden="true"></i><span>Cours en salle 2 (8:30-10:00), atelier au labo 9 (10:10-13:20)</span></div>
       <div class="flex items-center gap-2"><i class="fa-solid fa-microchip text-brand" aria-hidden="true"></i><span>Buildroot 2026.02 LTS - Linux 6.18 - QEMU aarch64</span></div>
       <div class="flex items-center gap-2"><i class="fa-solid fa-layer-group text-brand" aria-hidden="true"></i><span>4 séances + préparation + mini-projet</span></div>
+    </div></div>
+    <div class="flex justify-center"><div class="os-hero-phone" role="img" aria-label="Un téléphone qui démarre : le journal du noyau défile à l'écran"><div class="os-hero-log" id="os-hero-log" aria-hidden="true"></div></div></div>
     </div>'''
     page = re.sub(r'(<header class="on-dark[^>]*>\s*<div[^>]*>\s*<button id="theme-toggle".*?</button>).*?(\s*</div>\s*</header>)',
                   lambda m: m.group(1) + "\n    " + header + m.group(2), page, count=1, flags=re.S)
@@ -319,14 +354,22 @@ def render_index():
     intro = ('<h2 class="text-lg font-medium mb-1">Séances du module</h2>\n'
              '  <p class="text-gray-600 text-sm mb-6">Chaque codelab commence par une partie Concepts (la théorie du cours et un quiz), '
              'puis une partie pratique commencée au labo et terminée chez vous. Le rendu est dû le jeudi suivant à 23h59.</p>\n')
+    sims = "\n".join(
+        f'    <a class="os-sim-card" href="{sim_link(sid, sim)}"><span class="k">{html.escape(k)}</span>'
+        f'<span class="t">{html.escape(t)}</span><span class="d">{html.escape(d)}</span></a>'
+        for sid, sim, k, t, d in SIM_CARDS)
+    sims_block = ('<h2 class="text-lg font-medium mt-12 mb-1">Dix simulations pour voir la théorie bouger</h2>\n'
+                  '  <p class="text-gray-600 text-sm mb-6">Chaque notion difficile du cours a sa simulation interactive, '
+                  'intégrée au codelab. Manipulez-les avant de répondre au quiz.</p>\n'
+                  '  <div class="os-sim-strip">\n' + sims + '\n  </div>\n')
     page = re.sub(r'<main class="max-w-6xl[^>]*>.*?</main>',
                   lambda m: '<main class="max-w-6xl mx-auto px-4 md:px-6 py-10">\n  ' + intro +
                   '  <div id="sessions-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">\n' +
-                  "\n\n".join(cards) + "\n  </div>\n</main>", page, count=1, flags=re.S)
+                  "\n\n".join(cards) + "\n  </div>\n  " + sims_block + "</main>", page, count=1, flags=re.S)
     page = re.sub(r"<footer([^>]*)>.*?</footer>",
                   lambda m: f"<footer{m.group(1)}>\n  <p>{COURSE} - {CLASS} - ISET Sidi Bouzid - {TEACHER}</p>\n</footer>",
                   page, count=1, flags=re.S)
-    return page
+    return add_assets(page)
 
 
 def main():

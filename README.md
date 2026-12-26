@@ -21,3 +21,13 @@ python3 tools/build.py
 
 1. Pousser le dépôt sur GitHub.
 2. Settings > Pages > Source : "Deploy from a branch", branche `main`, dossier `/docs`.
+
+## Simulations interactives
+
+`docs/assets/sims.js` et `docs/assets/sims.css` (sans bibliothèque externe) ajoutent dix simulations aux parties Concepts. Pour en placer une dans une page, écrivez dans le Markdown :
+
+```html
+<div class="sim" data-sim="sched"></div>
+```
+
+Noms disponibles : `boot`, `stack` (S01), `cores`, `sched`, `inversion`, `latency` (S02), `vmem`, `pressure` (S03), `syscall`, `access` (S04). Les animations respectent le réglage « réduire les animations » du système.

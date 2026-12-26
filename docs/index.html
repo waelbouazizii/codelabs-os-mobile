@@ -412,6 +412,7 @@
     box-shadow: 0 4px 6px rgba(0,0,0,0.07), 0 10px 15px rgba(0,0,0,0.06);
   }
 </style>
+<link rel="stylesheet" href="assets/sims.css">
 </head>
 <body class="bg-gray-50 text-gray-900 antialiased">
 
@@ -421,6 +422,7 @@
     <button id="theme-toggle" type="button" class="absolute top-4 right-4 md:right-6 px-2.5 py-2 rounded-md border border-white/20 text-gray-300 hover:bg-white/10 text-sm" aria-label="Thème automatique. Passer au thème clair" title="Thème : automatique">
       <i class="fa-solid fa-circle-half-stroke" aria-hidden="true"></i>
     </button>
+    <div class="flex flex-col md:flex-row md:items-center gap-8"><div class="flex-1">
     <p class="text-xs uppercase tracking-wide text-gray-400">IAM1 - Mastère professionnel Ingénierie des Applications Mobiles</p>
     <h1 class="text-2xl md:text-3xl font-medium mt-1">Systèmes d'exploitation mobiles</h1>
     <p class="text-gray-300 mt-2">Architecture, ordonnancement et temps réel, mémoire, pilotes et sécurité - Buildroot, QEMU et l'émulateur Android</p>
@@ -430,6 +432,8 @@
       <div class="flex items-center gap-2"><i class="fa-solid fa-location-dot text-brand" aria-hidden="true"></i><span>Cours en salle 2 (8:30-10:00), atelier au labo 9 (10:10-13:20)</span></div>
       <div class="flex items-center gap-2"><i class="fa-solid fa-microchip text-brand" aria-hidden="true"></i><span>Buildroot 2026.02 LTS - Linux 6.18 - QEMU aarch64</span></div>
       <div class="flex items-center gap-2"><i class="fa-solid fa-layer-group text-brand" aria-hidden="true"></i><span>4 séances + préparation + mini-projet</span></div>
+    </div></div>
+    <div class="flex justify-center"><div class="os-hero-phone" role="img" aria-label="Un téléphone qui démarre : le journal du noyau défile à l'écran"><div class="os-hero-log" id="os-hero-log" aria-hidden="true"></div></div></div>
     </div>
   </div>
 </header>
@@ -499,6 +503,20 @@
       <div class="text-sm text-brand flex items-center gap-2 mt-auto"><span>Ouvrir le codelab</span><i class="fa-solid fa-arrow-right" aria-hidden="true"></i></div>
     </a>
   </div>
+  <h2 class="text-lg font-medium mt-12 mb-1">Dix simulations pour voir la théorie bouger</h2>
+  <p class="text-gray-600 text-sm mb-6">Chaque notion difficile du cours a sa simulation interactive, intégrée au codelab. Manipulez-les avant de répondre au quiz.</p>
+  <div class="os-sim-strip">
+    <a class="os-sim-card" href="session-01.html#step-5"><span class="k">Séance 1</span><span class="t">La séquence de démarrage</span><span class="d">De la ROM au shell, sur Linux embarqué puis sur Android.</span></a>
+    <a class="os-sim-card" href="session-01.html#step-3"><span class="k">Séance 1</span><span class="t">Suivre une photo dans la pile Android</span><span class="d">De l&#x27;application jusqu&#x27;au capteur, couche par couche.</span></a>
+    <a class="os-sim-card" href="session-02.html#step-2"><span class="k">Séance 2</span><span class="t">Cœurs big.LITTLE</span><span class="d">Où placer chaque thread pour tenir l&#x27;échéance sans vider la batterie.</span></a>
+    <a class="os-sim-card" href="session-02.html#step-5"><span class="k">Séance 2</span><span class="t">Simulateur RM et EDF</span><span class="d">Vos propres tâches, un diagramme de Gantt animé et les tests d&#x27;ordonnançabilité.</span></a>
+    <a class="os-sim-card" href="session-02.html#step-6"><span class="k">Séance 2</span><span class="t">L&#x27;inversion de priorité</span><span class="d">Le bug de Mars Pathfinder, et l&#x27;héritage de priorité qui l&#x27;a corrigé.</span></a>
+    <a class="os-sim-card" href="session-02.html#step-7"><span class="k">Séance 2</span><span class="t">cyclictest en direct</span><span class="d">Noyau standard contre PREEMPT_RT, au repos et sous charge.</span></a>
+    <a class="os-sim-card" href="session-03.html#step-2"><span class="k">Séance 3</span><span class="t">Défauts de page</span><span class="d">malloc ne donne pas de RAM : l&#x27;écriture, si.</span></a>
+    <a class="os-sim-card" href="session-03.html#step-5"><span class="k">Séance 3</span><span class="t">LMKD et zRAM</span><span class="d">Ouvrez des applications jusqu&#x27;à ce que le téléphone doive en tuer une.</span></a>
+    <a class="os-sim-card" href="session-04.html#step-3"><span class="k">Séance 4</span><span class="t">Le trajet d&#x27;un appel système</span><span class="d">De echo jusqu&#x27;à votre pilote /dev/iam, et retour.</span></a>
+    <a class="os-sim-card" href="session-04.html#step-6"><span class="k">Séance 4</span><span class="t">DAC puis SELinux</span><span class="d">Pourquoi root ne suffit pas sur un téléphone.</span></a>
+  </div>
 </main>
 
 <footer class="max-w-6xl mx-auto px-4 md:px-6 py-8 text-xs text-gray-500 border-t border-gray-200">
@@ -552,5 +570,6 @@
 })();
 </script>
 
+<script src="assets/sims.js"></script>
 </body>
 </html>
