@@ -42,6 +42,8 @@ Une tâche est toujours dans l'un de ces états :
 
 L'**ordonnanceur** décide quelle tâche prête passe en cours d'exécution, sur quel cœur et pour combien de temps. Ses objectifs se contredisent : équité, débit, réactivité, économie d'énergie. Sur mobile, s'ajoute une contrainte forte : l'interface doit produire une image toutes les 16 ms (60 Hz), voire 8 ms (120 Hz), sinon l'utilisateur voit des saccades.
 
+Les processeurs de téléphone ajoutent une difficulté : leurs cœurs ne sont pas identiques. L'architecture **big.LITTLE** d'ARM (DynamIQ aujourd'hui) mélange des cœurs « LITTLE », lents mais très économes, et des cœurs « big », rapides mais gourmands. L'ordonnanceur ne choisit donc plus seulement *quelle* tâche exécuter, mais aussi *sur quel type de cœur*. Linux utilise pour cela l'**EAS** (Energy Aware Scheduling) : il place chaque tâche sur le cœur qui la termine à temps en consommant le moins d'énergie.
+
 <div class="sim" data-sim="cores"></div>
 
 ## A.2 Les politiques d'ordonnancement de Linux

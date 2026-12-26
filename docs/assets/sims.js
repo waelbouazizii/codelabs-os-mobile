@@ -64,6 +64,50 @@
     return body;
   }
 
+  /* Small burst of coloured dots, used to celebrate a right answer. */
+  function burst(target) {
+    if (REDUCED || !target) return;
+    var box = el('span', { class: 'sim-burst', 'aria-hidden': 'true' });
+    var colors = ['var(--t1)', 'var(--t2)', 'var(--t3)', 'var(--t4)', 'var(--warn)'];
+    for (var i = 0; i < 18; i++) {
+      var a = (Math.PI * 2 * i) / 18, d = 40 + Math.random() * 40;
+      var dot = el('i');
+      dot.style.background = colors[i % colors.length];
+      dot.style.setProperty('--dx', Math.cos(a) * d + 'px');
+      dot.style.setProperty('--dy', Math.sin(a) * d + 'px');
+      box.appendChild(dot);
+    }
+    target.appendChild(box);
+    setTimeout(function () { if (box.parentNode) box.parentNode.removeChild(box); }, 900);
+  }
+
+  /* "Predict first": a question shown before the simulation runs.
+     opts: { q, choices: [..], answer: index, why, onAnswer(index) } */
+  function predict(body, opts) {
+    var fb = el('p', { class: 'sim-predict-fb', 'aria-live': 'polite' });
+    var buttons = opts.choices.map(function (c, i) {
+      return el('button', { type: 'button', class: 'sim-chip', text: c, onclick: function () { choose(i); } });
+    });
+    var box = el('div', { class: 'sim-predict' }, [
+      el('div', { class: 'sim-predict-q' }, [el('span', { class: 'sim-predict-tag', text: 'Prédisez d’abord' }), el('span', { text: opts.q })]),
+      el('div', { class: 'sim-predict-choices' }, buttons), fb
+    ]);
+    function choose(i) {
+      buttons.forEach(function (b, j) {
+        b.disabled = true;
+        b.classList.toggle('right', j === opts.answer);
+        b.classList.toggle('wrong', j === i && i !== opts.answer);
+      });
+      var ok = i === opts.answer;
+      fb.className = 'sim-predict-fb ' + (ok ? 'ok' : 'bad');
+      fb.textContent = (ok ? 'Bonne intuition. ' : 'Pas tout à fait : la bonne réponse est « ' + opts.choices[opts.answer] + ' ». ') + opts.why + ' Regardez la simulation le confirmer.';
+      if (ok) burst(box);
+      if (opts.onAnswer) opts.onAnswer(i);
+    }
+    body.insertBefore(box, body.firstChild);
+    return box;
+  }
+
   /* A cancellable runner: each new run cancels the previous one. */
   function Runner() { this.id = 0; }
   Runner.prototype.start = function () { this.id += 1; return this.id; };
@@ -114,8 +158,24 @@
     var bPlay = btn('Démarrer', function () { play(); }, 'primary');
     var bStep = btn('Étape suivante', function () { run.start(); step(); });
     var bReset = btn('Recommencer', function () { reset(); });
+    var fault = 'none';
+    var FAULTS = {
+      none: null,
+      root: { at: 3, lines: [['e', '[    0.712004] VFS: Cannot open root device "vdb" or unknown-block(0,0): error -6'], ['e', '[    0.712900] Please append a correct "root=" boot option'], ['e', '[    0.713511] Kernel panic - not syncing: VFS: Unable to mount root fs on unknown-block(0,0)'], ['d', '[    0.714002] ---[ end Kernel panic ]---']],
+        t: 'Kernel panic : pas de système de fichiers racine', d: 'La ligne de commande désigne /dev/vdb, qui n’existe pas. Le noyau a tout initialisé, mais sans rootfs il n’a aucun programme à lancer : il s’arrête. Dans l’atelier, c’est ce qui arrive si start-qemu.sh ne trouve pas rootfs.ext4.' },
+      init: { at: 4, lines: [['', '[    0.731892] Run /sbin/init as init process'], ['e', '[    0.732400] Failed to execute /sbin/init (error -2)'], ['e', '[    0.733120] Kernel panic - not syncing: No working init found.  Try passing init= option to kernel.']],
+        t: 'Kernel panic : aucun init', d: 'Le rootfs est monté, mais /sbin/init est absent ou n’est pas exécutable. Sans PID 1, le noyau ne peut rien faire de plus. Si init se termine plus tard, c’est aussi un kernel panic : PID 1 ne doit jamais mourir.' }
+    };
+    var fChips = [];
+    var fNone = chip('Aucune', true, function () { setFault('none', fNone); });
+    var fRoot = chip('rootfs introuvable', false, function () { setFault('root', fRoot); });
+    var fInit = chip('/sbin/init supprimé', false, function () { setFault('init', fInit); });
+    fChips.push(fNone, fRoot, fInit);
+    var faultRow = el('div', { class: 'sim-controls' }, [el('span', { class: 'sim-label', text: 'Provoquer une panne :' }), fNone, fRoot, fInit]);
+    function setFault(f, b) { fault = f; setPressed(fChips, b); reset(); }
     append(body, [
       el('div', { class: 'sim-controls' }, [el('span', { class: 'sim-label', text: 'Système :' }), cLinux, cAndroid, el('span', { class: 'sim-sep' }), bPlay, bStep, bReset]),
+      faultRow,
       pipe, prog,
       el('div', { class: 'sim-grid2' }, [consoleBox, el('div', {}, [explain, el('div', { class: 'sim-stats' }, [tStat.node])])])
     ]);
@@ -129,18 +189,37 @@
       });
       bar.style.width = ((idx + 1) / stages().length * 100) + '%';
     }
-    function setMode(m, b) { mode = m; setPressed(chips, b); reset(); }
+    function setMode(m, b) {
+      mode = m; setPressed(chips, b);
+      faultRow.style.display = m === 'linux' ? '' : 'none';
+      if (m !== 'linux') { fault = 'none'; setPressed(fChips, fNone); }
+      reset();
+    }
     function reset() {
-      run.start(); idx = -1; clock = 0; clear(consoleBox);
+      run.start(); idx = -1; clock = 0; failed = false; clear(consoleBox);
       append(consoleBox, el('span', { class: 'd', text: '-- ' + BOOT[mode].name + ' : appuyez sur Démarrer --\n' }));
       explain.innerHTML = '';
       append(explain, [el('h5', { text: 'Avant la mise sous tension' }), el('p', { text: 'Tout est éteint : la RAM est vide. Chaque étape va charger et lancer la suivante.' })]);
       tStat.set('0,00 s'); drawPipe(); bStep.disabled = false;
     }
+    var failed = false;
     function step(id) {
-      if (idx >= stages().length - 1) return Promise.resolve(false);
+      if (failed || idx >= stages().length - 1) return Promise.resolve(false);
       idx += 1;
       var s = stages()[idx];
+      var F = FAULTS[fault];
+      if (F && F.at === idx) {
+        failed = true;
+        clock += s.ms;
+        drawPipe();
+        pipe.children[idx].classList.remove('active');
+        pipe.children[idx].classList.add('failed');
+        explain.innerHTML = '';
+        append(explain, [el('h5', { text: F.t }), el('p', { text: F.d })]);
+        tStat.set(fr(clock / 1000) + ' s');
+        bStep.disabled = true;
+        return typeLines(F.lines, id).then(function () { return false; });
+      }
       clock += s.ms;
       drawPipe();
       explain.innerHTML = '';
@@ -173,13 +252,20 @@
       return p;
     }
     function play() {
-      if (idx >= stages().length - 1) reset();
+      if (failed || idx >= stages().length - 1) reset();
       var id = run.start();
       (function loop() {
         if (!run.alive(id)) return;
         step(id).then(function (more) { if (more) wait(650).then(loop); });
       })();
     }
+    predict(body, {
+      q: 'Le noyau démarre, mais l’option root= désigne un disque qui n’existe pas. Que se passe-t-il ?',
+      choices: ['Il lance quand même un shell', 'Kernel panic : tout s’arrête', 'Le bootloader redémarre en boucle'],
+      answer: 1,
+      why: 'Sans système de fichiers racine, le noyau n’a aucun programme à exécuter.',
+      onAnswer: function () { setMode('linux', cLinux); setFault('root', fRoot); play(); }
+    });
     reset();
   }
 
@@ -245,6 +331,13 @@
       });
       p.then(function () { if (run.alive(id)) token.style.display = 'none'; });
     }
+    predict(body, {
+      q: 'Un fabricant remplace le capteur photo de son téléphone. Quel code doit-il réécrire ?',
+      choices: ['L’application appareil photo', 'Le framework Android', 'La HAL caméra et le pilote'],
+      answer: 2,
+      why: 'Tout ce qui est au-dessus de la HAL ne voit qu’une interface stable : seul le code sous cette interface dépend du capteur.',
+      onAnswer: function () { trip(); }
+    });
     select(0);
   }
 
@@ -261,7 +354,7 @@
     ];
     var TASKS = [
       { n: 'Musique', w: 6, c: 'var(--t2)' }, { n: 'Synchro mail', w: 4, c: 'var(--t1)' },
-      { n: 'Interface (60 i/s)', w: 12, c: 'var(--t3)', urgent: true }, { n: 'Jeu 3D', w: 30, c: 'var(--t4)', urgent: true },
+      { n: 'Interface (60 i/s)', w: 9, c: 'var(--t3)', urgent: true }, { n: 'Jeu 3D', w: 30, c: 'var(--t4)', urgent: true },
       { n: 'Capteur pas', w: 2, c: '#3c78d8' }
     ];
     var policy = 'eas', run = new Runner();
@@ -271,10 +364,20 @@
     var cE = chip('EAS (économe et réactif)', true, function () { policy = 'eas'; setPressed(pc, cE); go(); });
     var cB = chip('Tout sur les cœurs big', false, function () { policy = 'big'; setPressed(pc, cB); go(); });
     var cL = chip('Tout sur les cœurs LITTLE', false, function () { policy = 'little'; setPressed(pc, cL); go(); });
-    var pc = [cE, cB, cL];
+    var cY = chip('À vous de placer', false, function () { policy = 'you'; setPressed(pc, cY); go(); });
+    var pc = [cE, cB, cL, cY];
+    var mine = TASKS.map(function () { return 'little'; });
+    var placeBox = el('div', { class: 'sim-place' }, TASKS.map(function (t, i) {
+      return el('label', {}, [t.n + (t.urgent ? ' (urgent)' : ''),
+        el('select', { 'aria-label': 'Cœur pour ' + t.n, onchange: function (e) { mine[i] = e.target.value; policy = 'you'; setPressed(pc, cY); go(); } },
+          [el('option', { value: 'little', text: 'LITTLE' }), el('option', { value: 'big', text: 'big' })])]);
+    }));
+    var best = null;
     var verdict = el('p', { class: 'sim-verdict', 'aria-live': 'polite' });
     append(body, [
-      el('div', { class: 'sim-controls' }, [el('span', { class: 'sim-label', text: 'Politique :' }), cE, cB, cL, el('span', { class: 'sim-sep' }), btn('Rejouer', function () { go(); }, 'primary')]),
+      el('div', { class: 'sim-controls' }, [el('span', { class: 'sim-label', text: 'Politique :' }), cE, cB, cL, cY, el('span', { class: 'sim-sep' }), btn('Rejouer', function () { go(); }, 'primary')]),
+      el('div', { class: 'sim-label', style: 'margin:-.3rem 0 .4rem', text: 'Votre placement (choisissez un type de cœur pour chaque thread) :' }),
+      placeBox,
       el('div', { style: 'overflow-x:auto' }, el('div', { style: 'min-width:560px' }, svg)),
       el('div', { class: 'sim-stats' }, [eStat.node, lStat.node, tStat.node]), verdict
     ]);
@@ -283,11 +386,12 @@
       // Returns [{task, core, start, end}] and statistics.
       var free = CORES.map(function () { return 0; });
       var out = [], late = 0, energy = 0;
-      TASKS.forEach(function (t) {
+      TASKS.forEach(function (t, ti) {
         var cand = CORES.map(function (c, i) { return i; }).filter(function (i) {
+          if (policy === 'you') return mine[ti] === 'big' ? CORES[i].speed > 1 : CORES[i].speed === 1;
           if (policy === 'big') return CORES[i].speed > 1;
           if (policy === 'little') return CORES[i].speed === 1;
-          if (policy === 'eas') return t.urgent && t.w > 10 ? CORES[i].speed > 1 : CORES[i].speed === 1;
+          if (policy === 'eas') return t.urgent && t.w > 12 ? CORES[i].speed > 1 : CORES[i].speed === 1;
           return true;
         });
         cand.sort(function (a, b) { return free[a] - free[b]; });
@@ -335,15 +439,30 @@
         eStat.set(fr(r.energy, 0) + ' u');
         lStat.set(String(r.late));
         tStat.set(fr(r.span, 1) + ' ms');
+        if (best === null) { var keep = policy; policy = 'eas'; best = place().energy; policy = keep; }
         var msg = {
-          eas: 'EAS : les petites tâches restent sur les LITTLE ; seuls le jeu et l’interface, urgents et lourds, vont sur les cœurs big. Rien n’est en retard et l’énergie reste basse.',
+          eas: 'EAS : tout ce qu’un cœur LITTLE peut finir à temps y reste, même l’interface. Seul le jeu, trop lourd, monte sur un cœur big. Rien n’est en retard et l’énergie reste minimale.',
           big: 'Tout sur big : tout finit vite, mais la batterie paie pour la musique et le podomètre, qui n’en avaient pas besoin.',
           little: 'Tout sur LITTLE : très économe, mais le jeu rate son échéance et l’image saccade.'
         }[policy];
+        if (policy === 'you') {
+          if (r.late) msg = 'Votre placement : ' + r.late + ' travail urgent en retard. Un thread urgent et lourd sur un cœur LITTLE ne tient pas l’échéance.';
+          else if (r.energy <= best) msg = 'Votre placement : aucun retard et ' + fr(r.energy, 0) + ' u d’énergie, aussi bien qu’EAS. Vous raisonnez comme l’ordonnanceur d’un téléphone.';
+          else msg = 'Votre placement : aucun retard, mais ' + fr(r.energy, 0) + ' u contre ' + fr(best, 0) + ' u pour EAS. Quel thread léger pourrait redescendre sur un cœur LITTLE ?';
+        }
         verdict.textContent = msg;
         verdict.className = 'sim-verdict ' + (r.late ? 'bad' : 'ok');
+        if (policy === 'you' && !r.late && r.energy <= best) burst(verdict);
       });
     }
+    verdict.style.position = 'relative';
+    predict(body, {
+      q: 'Le jeu 3D doit afficher une image avant l’échéance. Sur quel type de cœur le placer ?',
+      choices: ['Un cœur LITTLE, pour économiser', 'Un cœur big', 'Peu importe'],
+      answer: 1,
+      why: 'Sur un cœur LITTLE, trois fois plus lent, ce calcul lourd dépasse l’échéance. Les petites tâches, elles, restent sur les LITTLE.',
+      onAnswer: function () { policy = 'eas'; setPressed(pc, cE); go(); }
+    });
     go();
   }
 
@@ -354,7 +473,7 @@
   function lcm(a, b) { return a / gcd(a, b) * b; }
 
   function schedule(tasks, algo, horizon) {
-    var jobs = [], timeline = [], misses = [];
+    var jobs = [], timeline = [], misses = [], trace = [];
     for (var t = 0; t < horizon; t++) {
       // deadline check
       jobs = jobs.filter(function (j) {
@@ -368,10 +487,11 @@
         return a.dl - b.dl || a.task - b.task;
       });
       var run = ready[0];
+      trace.push({ ready: ready.map(function (j) { return { task: j.task, dl: j.dl, rem: j.rem }; }), run: run ? run.task : -1 });
       if (run) { run.rem -= 1; timeline.push(run.task); } else timeline.push(-1);
     }
     jobs.forEach(function (j) { if (j.dl <= horizon && j.rem > 0) misses.push({ task: j.task, t: j.dl }); });
-    return { timeline: timeline, misses: misses };
+    return { timeline: timeline, misses: misses, trace: trace };
   }
   function responseTimes(tasks) {
     var order = tasks.map(function (t, i) { return i; }).sort(function (a, b) { return tasks[a].P - tasks[b].P || a - b; });
@@ -402,6 +522,31 @@
     var tasks = JSON.parse(JSON.stringify(PRESETS.cours.t)), algo = 'rm', run = new Runner();
     var tableBox = el('div');
     var svgBox = el('div', { style: 'overflow-x:auto' });
+    var traceBox = el('div', { class: 'sim-trace', 'aria-live': 'polite', text: 'Cliquez sur une colonne du diagramme pour savoir pourquoi l’ordonnanceur a choisi cette tâche à cet instant.' });
+    var last = null, stepT = 0;
+    function why(t) {
+      if (!last || !last.r.trace[t]) return;
+      var tr = last.r.trace[t];
+      clear(traceBox);
+      var head = el('b', { text: 't = ' + t + ' : ' });
+      if (!tr.ready.length) { append(traceBox, [head, 'aucune tâche prête, le processeur est libre (tâche idle).']); return; }
+      var list = tr.ready.map(function (j) { return 'T' + (j.task + 1) + ' (' + (algo === 'rm' ? 'période ' + tasks[j.task].P : 'échéance ' + j.dl) + ', reste ' + j.rem + ')'; }).join(', ');
+      var w = tr.run;
+      var reason = algo === 'rm' ? 'plus courte période, donc priorité fixe la plus haute' : 'échéance la plus proche';
+      append(traceBox, [head, 'prêtes : ' + list + '. ', el('b', { text: (algo === 'rm' ? 'RM' : 'EDF') + ' élit T' + (w + 1) }), ' : ' + reason + '.' + (tr.ready.length > 1 ? ' Les autres attendent.' : '')]);
+      if (last.sel) last.sel.setAttribute('class', 'col-hit');
+      last.sel = last.hits[t]; if (last.sel) last.sel.setAttribute('class', 'col-hit col-sel');
+    }
+    function reveal(t) {
+      last.cells.concat(last.missNodes).forEach(function (g) { if (+g.dataset.t <= t) g.setAttribute('opacity', 1); });
+      last.now.setAttribute('transform', 'translate(' + (t + 1) * last.cw + ',0)');
+      why(t);
+    }
+    function stepOnce() {
+      run.start();
+      if (!last || last.mode !== 'step' || stepT >= last.horizon) { draw('step'); stepT = 0; }
+      reveal(stepT); stepT += 1;
+    }
     var uStat = stat('utilisation U'), bStat = stat('borne de Liu et Layland'), mStat = stat('échéances manquées');
     var verdict = el('div', { class: 'sim-panel', 'aria-live': 'polite', style: 'margin-top:.8rem' });
     var cRM = chip('Rate Monotonic (RM)', true, function () { algo = 'rm'; setPressed(ac, cRM); draw(true); });
@@ -413,8 +558,8 @@
     append(body, [
       el('div', { class: 'sim-controls' }, [el('span', { class: 'sim-label', text: 'Scénario :' })].concat(presetChips)),
       el('div', { class: 'sim-controls' }, [el('span', { class: 'sim-label', text: 'Algorithme :' }), cRM, cEDF, el('span', { class: 'sim-sep' }),
-        btn('Animer', function () { draw(true); }, 'primary'), btn('Résultat immédiat', function () { draw(false); })]),
-      el('div', { class: 'sim-grid2' }, [svgBox, el('div', {}, [tableBox, el('div', { class: 'sim-stats' }, [uStat.node, bStat.node, mStat.node])])]),
+        btn('Animer', function () { draw(true); }, 'primary'), btn('Pas à pas', function () { stepOnce(); }), btn('Résultat immédiat', function () { draw(false); })]),
+      el('div', { class: 'sim-grid2' }, [el('div', {}, [svgBox, traceBox]), el('div', {}, [tableBox, el('div', { class: 'sim-stats' }, [uStat.node, bStat.node, mStat.node])])]),
       verdict
     ]);
 
@@ -470,7 +615,7 @@
       r.timeline.forEach(function (ti, t) {
         if (ti < 0) return;
         var y = top + ti * rowH + 8;
-        var g = sv('g', { class: 'cell', opacity: animate && !REDUCED ? 0 : 1 }, [
+        var g = sv('g', { class: 'cell', opacity: (animate && !REDUCED) || animate === 'step' ? 0 : 1 }, [
           sv('rect', { x: x0 + t * cw + 1, y: y, width: cw - 2, height: rowH - 14, rx: 3, fill: COLORS[ti] }),
           cw >= 20 ? sv('text', { x: x0 + t * cw + cw / 2 - 4, y: y + 14, fill: '#fff', text: String(ti + 1) }) : null
         ]);
@@ -487,9 +632,17 @@
         svg.appendChild(g);
         return g;
       });
+      var hits = [];
+      for (var hc = 0; hc < horizon; hc++) {
+        (function (c) {
+          var h = sv('rect', { x: x0 + c * cw, y: top - 4, width: cw, height: n * rowH + 4, class: 'col-hit', onclick: function () { why(c); } });
+          svg.insertBefore(h, svg.childNodes[1]); hits.push(h);
+        })(hc);
+      }
       var now = sv('line', { x1: x0, x2: x0, y1: top - 4, y2: top + n * rowH, class: 'now' });
       svg.appendChild(now);
       clear(svgBox); svgBox.appendChild(svg);
+      last = { r: r, cells: cells, missNodes: missNodes, now: now, cw: cw, horizon: horizon, hits: hits, mode: animate, sel: null };
 
       var rt = responseTimes(tasks);
       var lines = [];
@@ -505,17 +658,24 @@
       append(verdict, [el('p', { class: 'sim-verdict ' + (r.misses.length ? 'bad' : 'ok'), text: r.misses.length ? r.misses.length + ' échéance(s) manquée(s) sur ' + horizon + ' unités.' : 'Aucune échéance manquée sur ' + horizon + ' unités.' })]
         .concat(lines.map(function (l) { return el('p', { class: 'sim-label', style: 'margin:.25rem 0 0', text: l }); })));
 
+      if (animate === 'step') { cells.concat(missNodes).forEach(function (g) { g.setAttribute('opacity', 0); }); return; }
       if (!animate || REDUCED) { now.setAttribute('transform', 'translate(' + horizon * cw + ',0)'); return; }
       var t = 0;
       (function tick() {
         if (!run.alive(id)) return;
-        cells.concat(missNodes).forEach(function (g) { if (+g.dataset.t <= t) g.setAttribute('opacity', 1); });
-        now.setAttribute('transform', 'translate(' + (t + 1) * cw + ',0)');
+        reveal(t);
         t += 1;
-        if (t < horizon) setTimeout(tick, 140);
+        if (t < horizon) setTimeout(tick, 260);
         else missNodes.forEach(function (g) { g.setAttribute('opacity', 1); });
       })();
     }
+    predict(body, {
+      q: 'T1 (C = 2, P = 5) et T2 (C = 4, P = 7) : U = 0,97. Rate Monotonic respecte-t-il toutes les échéances ?',
+      choices: ['Oui, car U ≤ 1', 'Non, T2 en rate une', 'On ne peut pas le savoir'],
+      answer: 1,
+      why: 'U ≤ 1 suffit pour EDF, pas pour RM, dont la borne vaut 0,828 pour deux tâches. Ici T2 rate son échéance à t = 7, alors qu’EDF les respecte toutes.',
+      onAnswer: function () { tasks = JSON.parse(JSON.stringify(PRESETS.edf.t)); setPressed(presetChips, presetChips[2]); algo = 'rm'; setPressed(ac, cRM); drawTable(); draw(true); }
+    });
     drawTable(); draw(true);
   }
 
@@ -526,10 +686,10 @@
     var T = [
       { n: 'H', prio: 3, arr: 2, prog: [['cpu', 1], ['cs', 1], ['cpu', 1]] },
       { n: 'M', prio: 2, arr: 3, prog: [['cpu', 6]] },
-      { n: 'L', prio: 1, arr: 0, prog: [['cpu', 1], ['cs', 3], ['cpu', 1]] }
+      { n: 'B', prio: 1, arr: 0, prog: [['cpu', 1], ['cs', 3], ['cpu', 1]] }
     ];
     T.forEach(function (t) { t.seg = 0; t.left = t.prog[0][1]; t.done = -1; });
-    var owner = -1, rows = T.map(function () { return []; }), boosted = [];
+    var owner = -1, rows = T.map(function () { return []; }), boosted = [], releases = [];
     for (var time = 0; time < 30; time++) {
       var waiting = [];
       T.forEach(function (t, i) {
@@ -559,22 +719,46 @@
         if (t.prog[t.seg][0] === 'cs') owner = r;
         t.left -= 1;
         if (t.left === 0) {
-          if (t.prog[t.seg][0] === 'cs') owner = -1;
+          if (t.prog[t.seg][0] === 'cs') { owner = -1; releases.push({ t: time + 1, who: r }); }
           t.seg += 1;
           if (t.seg >= t.prog.length) t.done = time + 1; else t.left = t.prog[t.seg][1];
         }
       }
       if (T.every(function (x) { return x.done >= 0; })) break;
     }
-    return { T: T, rows: rows, boosted: boosted, len: rows[0].length };
+    return { T: T, rows: rows, boosted: boosted, len: rows[0].length, story: story(T, rows, boosted, releases) };
+  }
+
+  function story(T, rows, boosted, releases) {
+    var ev = [], seen = {};
+    releases.forEach(function (rl) {
+      ev.push({ t: rl.t, text: T[rl.who].n + ' sort de sa section critique et libère le verrou' + (rl.who === 2 ? ' : H, débloqué, le prend aussitôt.' : '.'), cls: '' });
+    });
+    function once(key, t, text, cls) { if (seen[key]) return; seen[key] = 1; ev.push({ t: t, text: text, cls: cls || '' }); }
+    var len = rows[0].length;
+    for (var t = 0; t < len; t++) {
+      T.forEach(function (tk, i) {
+        var s = rows[i][t], prev = t ? rows[i][t - 1] : 'absent';
+        if (s !== 'absent' && prev === 'absent') once('arr' + i, t, tk.n + ' se réveille' + (s === 'prêt' ? ' mais doit attendre le processeur.' : ' et prend le processeur.'));
+        if (s === 'cs' && prev !== 'cs' && !seen['cs' + i]) once('cs' + i, t, tk.n + ' prend le verrou et entre en section critique.');
+        if (s === 'bloqué' && prev !== 'bloqué') once('bl' + i, t, tk.n + ' veut le verrou, tenu par B : ' + tk.n + ' se bloque.');
+        if (s === 'fini' && prev !== 'fini') once('end' + i, t, tk.n + ' a terminé' + (i === 0 ? ' : temps de réponse ' + (t - tk.arr) + ' unités.' : '.'), i === 0 ? 'good' : '');
+      });
+      if (rows[1][t] === 'run' && rows[0][t] === 'bloqué') once('inv', t, 'M, moins prioritaire que H, prend le processeur à B. H attend donc M : c’est l’inversion de priorité.', 'key');
+      if (boosted[t]) once('boost', t, 'B hérite de la priorité de H : M ne peut plus le préempter.', 'good');
+    }
+    T.forEach(function (tk, i) { if (tk.done === len) once('end' + i, len, tk.n + ' a terminé' + (i === 0 ? ' : temps de réponse ' + (len - tk.arr) + ' unités.' : '.'), i === 0 ? 'good' : ''); });
+    ev.sort(function (a, b) { return a.t - b.t; });
+    return ev;
   }
 
   function simInversion(root) {
     var body = frame(root, 'L’inversion de priorité, et comment l’héritage la corrige',
-      'H (haute priorité) et L (basse) partagent un verrou. M (moyenne) n’en a pas besoin mais calcule longtemps. C’est le scénario qui a bloqué la sonde Mars Pathfinder en 1997, corrigé à distance en activant l’héritage de priorité.');
+      'H (haute priorité) et B (basse) partagent un verrou. M (moyenne) n’en a pas besoin mais calcule longtemps. C’est le scénario qui a bloqué la sonde Mars Pathfinder en 1997, corrigé à distance en activant l’héritage de priorité.');
     var pi = false, run = new Runner();
     var svgBox = el('div', { style: 'overflow-x:auto' });
     var rStat = stat('temps de réponse de H'), verdict = el('p', { class: 'sim-verdict', 'aria-live': 'polite' });
+    var narr = el('ol', { class: 'sim-narr', 'aria-live': 'polite' });
     var toggle = el('input', { type: 'checkbox', onchange: function (e) { pi = e.target.checked; draw(); } });
     var STYLE = {
       run: { fill: 'var(--t1)', label: 'calcul' }, cs: { fill: 'var(--t2)', label: 'section critique (verrou pris)' },
@@ -586,6 +770,7 @@
       el('div', { class: 'sim-legend' }, Object.keys(STYLE).map(function (k) {
         return el('span', {}, [el('span', { class: 'sim-sw', style: 'background:' + STYLE[k].fill + ';border:1px ' + (k === 'prêt' ? 'dashed' : 'solid') + ' var(--sim-muted)' }), STYLE[k].label]);
       })),
+      narr,
       el('div', { class: 'sim-stats' }, [rStat.node]), verdict
     ]);
     function draw() {
@@ -594,7 +779,7 @@
       var x0 = 30, cw = 30, rowH = 40, top = 26;
       var W = x0 + r.len * cw + 10;
       var svg = sv('svg', { class: 'sim-gantt', viewBox: '0 0 ' + W + ' ' + (top + 3 * rowH + 26), style: 'min-width:520px; max-width:' + Math.round(W * 1.5) + 'px', role: 'img', 'aria-labelledby': 'sim-inv-t' },
-        [sv('title', { id: 'sim-inv-t', text: 'Chronogramme des tâches H, M et L ' + (pi ? 'avec' : 'sans') + ' héritage de priorité' })]);
+        [sv('title', { id: 'sim-inv-t', text: 'Chronogramme des tâches H, M et B ' + (pi ? 'avec' : 'sans') + ' héritage de priorité' })]);
       r.T.forEach(function (t, i) {
         svg.appendChild(sv('text', { x: 6, y: top + i * rowH + 24, text: t.n }));
         svg.appendChild(sv('line', { x1: x0, x2: x0 + r.len * cw, y1: top + i * rowH + rowH - 4, y2: top + i * rowH + rowH - 4, class: 'axis' }));
@@ -611,24 +796,42 @@
           var y = top + i * rowH + 8;
           g.appendChild(sv('rect', { x: x0 + t * cw + 1, y: y, width: cw - 2, height: rowH - 16, rx: 4, fill: STYLE[s].fill, stroke: s === 'prêt' ? 'var(--sim-muted)' : 'none', 'stroke-dasharray': s === 'prêt' ? '3 3' : null }));
           if (s === 'cs') g.appendChild(sv('text', { x: x0 + t * cw + 6, y: y + 16, fill: '#fff', text: 'V' }));
-          if (s === 'bloqué') g.appendChild(sv('text', { x: x0 + t * cw + 7, y: y + 16, fill: '#fff', text: 'B' }));
+          if (s === 'bloqué') g.appendChild(sv('text', { x: x0 + t * cw + 4, y: y + 16, fill: '#fff', text: 'att' }));
           if (i === 2 && r.boosted[t] && (s === 'cs' || s === 'run')) g.appendChild(sv('text', { x: x0 + t * cw + 2, y: y - 2, fill: 'var(--t2)', text: 'prio H' }));
         });
         svg.appendChild(g); groups.push(g);
       }
       clear(svgBox); svgBox.appendChild(svg);
+      clear(narr);
       var H = r.T[0], resp = H.done - H.arr;
       rStat.set(resp + ' unités');
       verdict.textContent = '';
       (function reveal(t) {
         if (!run.alive(id)) return;
-        if (t < groups.length) { groups[t].setAttribute('opacity', 1); setTimeout(function () { reveal(t + 1); }, REDUCED ? 0 : 160); return; }
+        if (t < groups.length) {
+          groups[t].setAttribute('opacity', 1);
+          r.story.filter(function (e) { return e.t === t; }).forEach(function (e) {
+            append(narr, el('li', { class: e.cls }, [el('b', { text: 't = ' + e.t + ' : ' }), e.text]));
+          });
+          setTimeout(function () { reveal(t + 1); }, REDUCED ? 0 : 650);
+          return;
+        }
+        r.story.filter(function (e) { return e.t >= groups.length; }).forEach(function (e) {
+          append(narr, el('li', { class: e.cls }, [el('b', { text: 't = ' + e.t + ' : ' }), e.text]));
+        });
         verdict.textContent = pi
-          ? 'Avec héritage : dès que H attend le verrou, L hérite de la priorité de H. M ne peut plus doubler L, qui libère vite le verrou. H répond en ' + resp + ' unités.'
-          : 'Sans héritage : H attend le verrou de L, mais M, moins prioritaire que H, prend le processeur à L. H attend donc la fin de M : ' + resp + ' unités, alors qu’il ne calcule que 3 unités.';
+          ? 'Avec héritage : dès que H attend le verrou, B hérite de la priorité de H. M ne peut plus doubler B, qui libère vite le verrou. H répond en ' + resp + ' unités.'
+          : 'Sans héritage : H attend le verrou de B, mais M, moins prioritaire que H, prend le processeur à B. H attend donc la fin de M : ' + resp + ' unités, alors qu’il ne calcule que 3 unités.';
         verdict.className = 'sim-verdict ' + (pi ? 'ok' : 'bad');
       })(0);
     }
+    predict(body, {
+      q: 'H ne calcule que 3 unités, mais attend un verrou tenu par B. Sans héritage, combien de temps H va-t-il attendre ?',
+      choices: ['Juste la fin de la section critique de B', 'Aussi toute la durée de M, qui n’a rien à voir', 'Rien : H est prioritaire'],
+      answer: 1,
+      why: 'M préempte B pendant que B tient le verrou : H attend donc M sans le savoir.',
+      onAnswer: function () { toggle.checked = false; pi = false; draw(); }
+    });
     draw();
   }
 
@@ -703,6 +906,13 @@
         }
       })();
     }
+    predict(body, {
+      q: 'On passe du noyau standard à PREEMPT_RT, sous charge. Quelle mesure de cyclictest change le plus ?',
+      choices: ['Min', 'Avg', 'Max'],
+      answer: 2,
+      why: 'PREEMPT_RT borne le pire cas ; la moyenne bouge à peine.',
+      onAnswer: function () { load = true; loadT.checked = true; kern = 'std'; setPressed(kc, k1); go(); setTimeout(function () { kern = 'rt'; setPressed(kc, k2); go(); }, REDUCED ? 0 : 4200); }
+    });
     go();
   }
 
@@ -710,7 +920,7 @@
      S03 - Virtual memory and page faults
      ====================================================================== */
   function simVmem(root) {
-    var body = frame(root, 'Mémoire virtuelle : malloc ne donne pas de RAM, l’écriture si',
+    var body = frame(root, 'Mémoire virtuelle : malloc ne donne pas de RAM, l’écriture, si',
       'Réservez de la mémoire, puis cliquez sur des pages virtuelles pour y écrire. Chaque première écriture provoque un défaut de page : la MMU arrête le programme, le noyau trouve une page physique libre, met à jour la table des pages, puis le programme reprend sans s’en rendre compte.');
     var NV = 16, NF = 8, KERNEL = 2;
     var vstate, map, frames, run = new Runner();
@@ -747,7 +957,7 @@
       });
       var nRes = vstate.filter(function (s) { return s !== 'free'; }).length;
       var nMap = vstate.filter(function (s) { return s === 'mapped'; }).length;
-      vsz.set(nRes * 4 + ' Kio'); rss.set(nMap * 4 + ' Kio'); pf.set(String(faults));
+      vsz.set(nRes * 4 + ' Ko'); rss.set(nMap * 4 + ' Ko'); pf.set(String(faults));
     }
     function reset() {
       run.start();
@@ -783,7 +993,7 @@
         render();
         var node = fbox.querySelector('[data-f="' + f + '"]');
         if (node) { node.classList.add('sim-fault'); }
-        say('Le noyau associe p' + i + ' au cadre c' + f, 'La table des pages est mise à jour, puis l’instruction qui avait échoué est relancée. Le programme ne voit rien, mais la RSS vient d’augmenter de 4 Kio.');
+        say('Le noyau associe p' + i + ' au cadre c' + f, 'La table des pages est mise à jour, puis l’instruction qui avait échoué est relancée. Le programme ne voit rien, mais la RSS vient d’augmenter de 4 Ko.');
       });
     }
     function flashPage(i, bad) {
@@ -805,6 +1015,13 @@
       render();
       say('free() a tout rendu', 'Les cadres de RAM redeviennent libres pour les autres processus, et les adresses virtuelles ne sont plus valides : y accéder provoquerait un Segmentation fault.');
     }
+    predict(body, {
+      q: 'Un programme appelle malloc pour 8 pages (32 Ko) mais n’écrit encore rien dedans. Combien de RAM physique utilise-t-il pour cette zone ?',
+      choices: ['32 Ko', '0 Ko', '4 Ko'],
+      answer: 1,
+      why: 'malloc ne réserve que des adresses ; chaque page ne reçoit un cadre de RAM qu’au premier accès.',
+      onAnswer: function () { reset(); reserve(8); }
+    });
     reset();
   }
 
@@ -813,13 +1030,29 @@
      ====================================================================== */
   function simPressure(root) {
     var body = frame(root, 'Pression mémoire sur un téléphone : LMKD et zRAM',
-      'Ouvrez des applications comme sur un vrai téléphone de 3 Gio. L’application au premier plan a un oom_score_adj de 0, le lecteur de musique (service visible) 200, les applications en arrière-plan 900 et plus. Quand la mémoire libre passe sous le seuil, LMKD tue l’application dont le score est le plus haut.');
+      'Ouvrez des applications comme sur un vrai téléphone de 3 Gio. L’application au premier plan a un oom_score_adj de 0, le lecteur de musique (perceptible) 200, les applications en arrière-plan 900 et plus. Quand la mémoire libre passe sous le seuil, LMKD tue l’application dont le score est le plus haut.');
     var TOTAL = 3072, SYSTEM = 900, THRESH = 300;
     var APPS = [
       { n: 'Appareil photo', m: 520 }, { n: 'Navigateur', m: 450 }, { n: 'Messagerie', m: 260 },
       { n: 'Cartes', m: 480 }, { n: 'Jeu', m: 820 }, { n: 'Réseau social', m: 400 }, { n: 'Musique', m: 180, svc: true }
     ];
-    var running, zram = false, cpu = 0, kills = 0, lru = 0;
+    var running, zram = false, cpu = 0, kills = 0, lru = 0, opened = {}, lastVictim = '';
+    var missionText = el('span', { text: '' });
+    var mission = el('div', { class: 'sim-mission', 'aria-live': 'polite' }, [el('span', { class: 'tag', text: 'Mission' }), missionText]);
+    function updMission(victim) {
+      var n = Object.keys(opened).length;
+      mission.classList.remove('win', 'lose');
+      if (kills) {
+        mission.classList.add('lose');
+        missionText.textContent = 'Mission ratée : LMKD a tué ' + (victim || lastVictim || 'une application') + '. Éteignez et rallumez, et trouvez le réglage qui fait tenir les 7 applications en mémoire.';
+      } else if (n === APPS.length) {
+        mission.classList.add('win');
+        missionText.textContent = 'Mission réussie : les 7 applications tiennent en mémoire sans aucun kill. ' + (zram ? 'Merci zRAM : les applications en cache prennent trois fois moins de place.' : '');
+        burst(mission);
+      } else {
+        missionText.textContent = 'Ouvrez les 7 applications sans que LMKD n’en tue aucune. Ouvertes : ' + n + ' / ' + APPS.length + '.';
+      }
+    }
     var ram = el('div', { class: 'sim-ram', role: 'img', 'aria-label': 'Occupation de la RAM' });
     var appsBox = el('div', { class: 'sim-apps' });
     var logBox = el('div', { class: 'sim-console', style: 'height:150px', 'aria-live': 'polite' });
@@ -827,13 +1060,14 @@
     var meterFill = el('i');
     var zT = el('input', { type: 'checkbox', onchange: function (e) { zram = e.target.checked; log(zram ? 'zRAM activé : les pages des applications en cache sont compressées (environ 3 pour 1).' : 'zRAM désactivé.', zram ? 'k' : 'd'); settle(); } });
     append(body, [
+      mission,
       el('div', { class: 'sim-controls' }, [el('label', { class: 'sim-toggle' }, [zT, 'Activer zRAM (swap compressé en RAM)']), el('span', { class: 'sim-sep' }), btn('Éteindre et rallumer', function () { reset(); })]),
       el('div', { class: 'sim-label', text: 'Toucher une icône ouvre l’application au premier plan :' }), appsBox,
       ram,
       el('div', { class: 'sim-legend' }, [
         el('span', {}, [el('span', { class: 'sim-sw', style: 'background:#5f6368' }), 'système et noyau']),
         el('span', {}, [el('span', { class: 'sim-sw', style: 'background:var(--t1)' }), 'premier plan (adj 0)']),
-        el('span', {}, [el('span', { class: 'sim-sw', style: 'background:var(--t2)' }), 'service visible (adj 200)']),
+        el('span', {}, [el('span', { class: 'sim-sw', style: 'background:var(--t2)' }), 'perceptible (adj 200)']),
         el('span', {}, [el('span', { class: 'sim-sw', style: 'background:#3c78d8' }), 'en cache, hachuré (adj 900+)']),
         el('span', {}, [el('span', { class: 'sim-sw', style: 'background:var(--t3)' }), 'compressé dans zRAM'])
       ]),
@@ -874,6 +1108,7 @@
       });
     }
     function open(A) {
+      opened[A.n] = 1;
       var a = running.filter(function (x) { return x.n === A.n; })[0];
       running.forEach(function (x) { if (x.fg) { x.fg = false; x.age = lru++; } });
       if (a) { a.fg = true; log('Retour sur ' + A.n + ' : démarrage à chaud, l’application était encore en mémoire.', 'k'); }
@@ -890,7 +1125,7 @@
     function settle() {
       draw();
       var free = TOTAL - used();
-      if (free >= THRESH) return;
+      if (free >= THRESH) { updMission(); return; }
       var victims = running.filter(function (a) { return !a.fg; }).sort(function (a, b) { return adj(b) - adj(a); });
       if (!victims.length) { log('Plus rien à tuer : l’application au premier plan elle-même serait la prochaine victime.', 'e'); return; }
       var v = victims[0];
@@ -899,14 +1134,28 @@
       setTimeout(function () {
         running = running.filter(function (a) { return a !== v; });
         kills += 1;
+        lastVictim = v.n;
+        updMission(v.n);
         settle();
       }, REDUCED ? 0 : 600);
     }
     function reset() {
-      running = []; kills = 0; lru = 0; clear(logBox);
+      running = []; kills = 0; lru = 0; opened = {}; lastVictim = ''; clear(logBox);
       log('Téléphone allumé : ' + TOTAL + ' Mo de RAM, dont ' + SYSTEM + ' Mo pour le système. Seuil de LMKD : ' + THRESH + ' Mo libres.', 'd');
-      draw();
+      draw(); updMission();
     }
+    predict(body, {
+      q: 'La musique joue en fond, trois applications sont en cache, et vous lancez le jeu. La mémoire manque : qui LMKD tue-t-il en premier ?',
+      choices: ['Le lecteur de musique', 'L’application en cache la plus ancienne', 'Le jeu, qui demande trop'],
+      answer: 1,
+      why: 'L’application en cache la plus ancienne a l’oom_score_adj le plus haut. La musique, perceptible (200), passe après toutes les applications en cache.',
+      onAnswer: function () {
+        reset();
+        var seq = ['Musique', 'Navigateur', 'Messagerie', 'Cartes', 'Jeu'];
+        var p = Promise.resolve();
+        seq.forEach(function (n) { p = p.then(function () { open(APPS.filter(function (A) { return A.n === n; })[0]); return wait(700); }); });
+      }
+    });
     reset();
   }
 
@@ -974,6 +1223,13 @@
     ]);
     explain.innerHTML = '';
     append(explain, [el('h5', { text: 'Prêt' }), el('p', { text: 'Lancez l’appel pour le suivre couche par couche.' })]);
+    predict(body, {
+      q: 'Un programme passe à write() une adresse invalide. Que fait copy_from_user dans votre pilote ?',
+      choices: ['Le noyau plante (kernel oops)', 'La copie échoue proprement : -EFAULT', 'Il copie des octets au hasard'],
+      answer: 1,
+      why: 'copy_from_user vérifie l’adresse et gère le défaut de page : le pilote renvoie -EFAULT, et le noyau reste intact.',
+      onAnswer: function () { go(true); }
+    });
   }
 
   /* ======================================================================
@@ -984,7 +1240,7 @@
       'Sur Android, une ouverture de fichier doit passer deux contrôles successifs. Le premier (DAC) regarde l’utilisateur et les droits rwx. Le second (MAC, SELinux) regarde le domaine du processus et le type du fichier, et root n’y échappe pas.');
     var SUBJ = [
       { n: 'Application (uid u0_a123)', uid: 'u0_a123', root: false, dom: 'untrusted_app' },
-      { n: 'cameraserver', uid: 'cameraserver', root: false, dom: 'cameraserver', groups: ['camera'] },
+      { n: 'HAL caméra du fabricant', uid: 'cameraserver', root: false, dom: 'hal_camera_default', groups: ['camera'] },
       { n: 'Service système compromis, en root', uid: 'root', root: true, dom: 'vendor_service' },
       { n: 'root dans le domaine su (émulateur)', uid: 'root', root: true, dom: 'su', permissive: true }
     ];
@@ -993,7 +1249,7 @@
       { n: '/dev/iam (votre pilote)', path: '/dev/iam', owner: 'root', group: 'root', mode: 'crw-------', other: false, type: 'device' },
       { n: '/data/data/com.banque (données d’une autre app)', path: '/data/data/com.banque', owner: 'u0_a77', group: 'u0_a77', mode: 'drwx------', other: false, type: 'app_data_file' }
     ];
-    var ALLOW = { 'cameraserver:video_device': true };
+    var ALLOW = { 'hal_camera_default:video_device': true };
     var s = 0, o = 0, run = new Runner();
     var sChips = SUBJ.map(function (x, i) { return chip(x.n, i === 0, function (e) { s = i; setPressed(sChips, e.currentTarget); go(); }); });
     var oChips = OBJ.map(function (x, i) { return chip(x.n, i === 0, function (e) { o = i; setPressed(oChips, e.currentTarget); go(); }); });
@@ -1049,6 +1305,13 @@
         });
       });
     }
+    predict(body, {
+      q: 'Un service système compromis tourne en root. Peut-il ouvrir /dev/video0, le pilote de la caméra ?',
+      choices: ['Oui : root peut tout faire', 'Non : SELinux le refuse', 'Seulement après un chmod'],
+      answer: 1,
+      why: 'root passe les droits Unix, mais pas la politique SELinux : seul le domaine de la HAL caméra a le droit d’ouvrir ce pilote.',
+      onAnswer: function () { s = 2; o = 0; setPressed(sChips, sChips[2]); setPressed(oChips, oChips[0]); go(); }
+    });
     go();
   }
 

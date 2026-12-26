@@ -25,11 +25,11 @@ Un noyau allégé et adapté à un appareil mobile : sans les pilotes inutiles, 
 
 ## A.1 La mémoire virtuelle
 
-Chaque processus croit disposer d'un grand espace d'adresses continu, rien que pour lui. C'est une illusion entretenue par le **MMU** (Memory Management Unit) du processeur et par le noyau :
+Chaque processus croit disposer d'un grand espace d'adresses continu, rien que pour lui. C'est une illusion entretenue par la **MMU** (Memory Management Unit) du processeur et par le noyau :
 
 - la mémoire est découpée en **pages** de 4 Ko ;
 - une **table des pages** par processus associe chaque page virtuelle à une page physique (un « cadre ») en RAM, ou à rien ;
-- quand un processus touche une page qui n'est pas en RAM, le MMU déclenche un **défaut de page**. Le noyau trouve alors un cadre libre, le remplit si nécessaire, met la table à jour et relance l'instruction.
+- quand un processus touche une page qui n'est pas en RAM, la MMU déclenche un **défaut de page**. Le noyau trouve alors un cadre libre, le remplit si nécessaire, met la table à jour et relance l'instruction.
 
 ```
 Processus A (virtuel)          RAM physique          Processus B (virtuel)
