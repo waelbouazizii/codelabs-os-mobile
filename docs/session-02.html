@@ -1,0 +1,1740 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="icon" href="data:,">
+<title>Session 02 - Ordonnancement et noyau temps réel - IAM1 Systèmes d'exploitation mobiles</title>
+
+<!-- Tailwind Play CDN -->
+<script src="https://cdn.tailwindcss.com"></script>
+
+<!-- Google Fonts: Roboto -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
+
+<!-- Font Awesome 6.4.0 (pinned) -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+<!-- Prism 1.29.0 (pinned): core theme, language components load on demand via autoloader -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism-tomorrow.min.css">
+
+<script>
+  tailwind.config = {
+    theme: {
+      extend: {
+        fontFamily: {
+          sans: ['Roboto', 'sans-serif'],
+        },
+        colors: {
+          white: 'rgb(var(--c-white) / <alpha-value>)',
+          sidebar: {
+            DEFAULT: 'rgb(var(--c-sidebar) / <alpha-value>)',
+            hover: 'rgb(var(--c-sidebar-hover) / <alpha-value>)',
+          },
+          brand: {
+            DEFAULT: 'rgb(var(--c-brand) / <alpha-value>)',
+            dark: 'rgb(var(--c-brand-dark) / <alpha-value>)',
+          },
+          gray: {
+            50: 'rgb(var(--gray-50) / <alpha-value>)',
+            100: 'rgb(var(--gray-100) / <alpha-value>)',
+            200: 'rgb(var(--gray-200) / <alpha-value>)',
+            300: 'rgb(var(--gray-300) / <alpha-value>)',
+            400: 'rgb(var(--gray-400) / <alpha-value>)',
+            500: 'rgb(var(--gray-500) / <alpha-value>)',
+            600: 'rgb(var(--gray-600) / <alpha-value>)',
+            700: 'rgb(var(--gray-700) / <alpha-value>)',
+            800: 'rgb(var(--gray-800) / <alpha-value>)',
+            900: 'rgb(var(--gray-900) / <alpha-value>)',
+          },
+          blue: {
+            50: 'rgb(var(--blue-50) / <alpha-value>)',
+            100: 'rgb(var(--blue-100) / <alpha-value>)',
+            200: 'rgb(var(--blue-200) / <alpha-value>)',
+            300: 'rgb(var(--blue-300) / <alpha-value>)',
+            400: 'rgb(var(--blue-400) / <alpha-value>)',
+            500: 'rgb(var(--blue-500) / <alpha-value>)',
+            600: 'rgb(var(--blue-600) / <alpha-value>)',
+            700: 'rgb(var(--blue-700) / <alpha-value>)',
+            800: 'rgb(var(--blue-800) / <alpha-value>)',
+            900: 'rgb(var(--blue-900) / <alpha-value>)',
+          },
+          indigo: {
+            50: 'rgb(var(--indigo-50) / <alpha-value>)',
+            100: 'rgb(var(--indigo-100) / <alpha-value>)',
+            200: 'rgb(var(--indigo-200) / <alpha-value>)',
+            300: 'rgb(var(--indigo-300) / <alpha-value>)',
+            400: 'rgb(var(--indigo-400) / <alpha-value>)',
+            500: 'rgb(var(--indigo-500) / <alpha-value>)',
+            600: 'rgb(var(--indigo-600) / <alpha-value>)',
+            700: 'rgb(var(--indigo-700) / <alpha-value>)',
+            800: 'rgb(var(--indigo-800) / <alpha-value>)',
+            900: 'rgb(var(--indigo-900) / <alpha-value>)',
+          },
+          rose: {
+            50: 'rgb(var(--rose-50) / <alpha-value>)',
+            100: 'rgb(var(--rose-100) / <alpha-value>)',
+            200: 'rgb(var(--rose-200) / <alpha-value>)',
+            300: 'rgb(var(--rose-300) / <alpha-value>)',
+            400: 'rgb(var(--rose-400) / <alpha-value>)',
+            500: 'rgb(var(--rose-500) / <alpha-value>)',
+            600: 'rgb(var(--rose-600) / <alpha-value>)',
+            700: 'rgb(var(--rose-700) / <alpha-value>)',
+            800: 'rgb(var(--rose-800) / <alpha-value>)',
+            900: 'rgb(var(--rose-900) / <alpha-value>)',
+          },
+          red: {
+            50: 'rgb(var(--red-50) / <alpha-value>)',
+            100: 'rgb(var(--red-100) / <alpha-value>)',
+            200: 'rgb(var(--red-200) / <alpha-value>)',
+            300: 'rgb(var(--red-300) / <alpha-value>)',
+            400: 'rgb(var(--red-400) / <alpha-value>)',
+            500: 'rgb(var(--red-500) / <alpha-value>)',
+            600: 'rgb(var(--red-600) / <alpha-value>)',
+            700: 'rgb(var(--red-700) / <alpha-value>)',
+            800: 'rgb(var(--red-800) / <alpha-value>)',
+            900: 'rgb(var(--red-900) / <alpha-value>)',
+          },
+          amber: {
+            50: 'rgb(var(--amber-50) / <alpha-value>)',
+            100: 'rgb(var(--amber-100) / <alpha-value>)',
+            200: 'rgb(var(--amber-200) / <alpha-value>)',
+            300: 'rgb(var(--amber-300) / <alpha-value>)',
+            400: 'rgb(var(--amber-400) / <alpha-value>)',
+            500: 'rgb(var(--amber-500) / <alpha-value>)',
+            600: 'rgb(var(--amber-600) / <alpha-value>)',
+            700: 'rgb(var(--amber-700) / <alpha-value>)',
+            800: 'rgb(var(--amber-800) / <alpha-value>)',
+            900: 'rgb(var(--amber-900) / <alpha-value>)',
+          },
+          green: {
+            50: 'rgb(var(--green-50) / <alpha-value>)',
+            100: 'rgb(var(--green-100) / <alpha-value>)',
+            200: 'rgb(var(--green-200) / <alpha-value>)',
+            300: 'rgb(var(--green-300) / <alpha-value>)',
+            400: 'rgb(var(--green-400) / <alpha-value>)',
+            500: 'rgb(var(--green-500) / <alpha-value>)',
+            600: 'rgb(var(--green-600) / <alpha-value>)',
+            700: 'rgb(var(--green-700) / <alpha-value>)',
+            800: 'rgb(var(--green-800) / <alpha-value>)',
+            900: 'rgb(var(--green-900) / <alpha-value>)',
+          },
+        },
+      },
+    },
+  };
+</script>
+
+<meta name="color-scheme" content="light dark">
+<!-- Sidebar: a collapsed menu (desktop only) is restored before the first paint -->
+<script>
+  (function () {
+    try {
+      if (localStorage.getItem('codelab-sidebar') === 'collapsed') {
+        document.documentElement.classList.add('sidebar-collapsed');
+      }
+    } catch (e) { /* storage unavailable: the menu stays open */ }
+  })();
+</script>
+<!-- Theme: a saved choice is applied before the first paint; otherwise the system theme is used -->
+<script>
+  (function () {
+    var theme = null;
+    try { theme = localStorage.getItem('codelab-theme'); } catch (e) { /* storage unavailable: follow the system */ }
+    if (theme === 'light' || theme === 'dark') {
+      document.documentElement.setAttribute('data-theme', theme);
+    }
+  })();
+</script>
+
+
+<style>
+  /* Theme tokens: light by default, dark when the system asks for it or the
+     theme button forces it. Values are "R G B" so Tailwind can add opacity. */
+  :root {
+    color-scheme: light;
+    --c-white: 255 255 255;
+    --c-ink: 31 36 48;
+    --c-brand: 7 112 147;
+    --c-brand-dark: 5 92 120;
+    --c-sidebar: 32 35 42;
+    --c-sidebar-hover: 44 49 60;
+    --gray-50: 249 250 251;
+    --gray-100: 243 244 246;
+    --gray-200: 229 231 235;
+    --gray-300: 209 213 219;
+    --gray-400: 156 163 175;
+    --gray-500: 107 114 128;
+    --gray-600: 75 85 99;
+    --gray-700: 55 65 81;
+    --gray-800: 31 41 55;
+    --gray-900: 17 24 39;
+    --blue-50: 239 246 255;
+    --blue-100: 219 234 254;
+    --blue-200: 191 219 254;
+    --blue-300: 147 197 253;
+    --blue-400: 96 165 250;
+    --blue-500: 59 130 246;
+    --blue-600: 37 99 235;
+    --blue-700: 29 78 216;
+    --blue-800: 30 64 175;
+    --blue-900: 30 58 138;
+    --indigo-50: 238 242 255;
+    --indigo-100: 224 231 255;
+    --indigo-200: 199 210 254;
+    --indigo-300: 165 180 252;
+    --indigo-400: 129 140 248;
+    --indigo-500: 99 102 241;
+    --indigo-600: 79 70 229;
+    --indigo-700: 67 56 202;
+    --indigo-800: 55 48 163;
+    --indigo-900: 49 46 129;
+    --rose-50: 255 241 242;
+    --rose-100: 255 228 230;
+    --rose-200: 254 205 211;
+    --rose-300: 253 164 175;
+    --rose-400: 251 113 133;
+    --rose-500: 244 63 94;
+    --rose-600: 225 29 72;
+    --rose-700: 190 18 60;
+    --rose-800: 159 18 57;
+    --rose-900: 136 19 55;
+    --red-50: 254 242 242;
+    --red-100: 254 226 226;
+    --red-200: 254 202 202;
+    --red-300: 252 165 165;
+    --red-400: 248 113 113;
+    --red-500: 239 68 68;
+    --red-600: 220 38 38;
+    --red-700: 185 28 28;
+    --red-800: 153 27 27;
+    --red-900: 127 29 29;
+    --amber-50: 255 251 235;
+    --amber-100: 254 243 199;
+    --amber-200: 253 230 138;
+    --amber-300: 252 211 77;
+    --amber-400: 251 191 36;
+    --amber-500: 245 158 11;
+    --amber-600: 217 119 6;
+    --amber-700: 180 83 9;
+    --amber-800: 146 64 14;
+    --amber-900: 120 53 15;
+    --green-50: 240 253 244;
+    --green-100: 220 252 231;
+    --green-200: 187 247 208;
+    --green-300: 134 239 172;
+    --green-400: 74 222 128;
+    --green-500: 34 197 94;
+    --green-600: 22 163 74;
+    --green-700: 21 128 61;
+    --green-800: 22 101 52;
+    --green-900: 20 83 45;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      color-scheme: dark;
+      --c-white: 38 42 51;
+      --c-ink: 230 232 235;
+      --c-brand: 88 196 220;
+      --c-brand-dark: 125 211 230;
+      --c-sidebar: 22 24 29;
+      --c-sidebar-hover: 36 40 48;
+      --gray-50: 27 30 36;
+      --gray-100: 48 53 63;
+      --gray-200: 58 64 76;
+      --gray-300: 74 81 96;
+      --gray-400: 107 114 128;
+      --gray-500: 139 147 160;
+      --gray-600: 163 171 181;
+      --gray-700: 196 201 208;
+      --gray-800: 216 220 225;
+      --gray-900: 230 232 235;
+      --blue-50: 41 54 78;
+      --blue-100: 43 63 98;
+      --blue-200: 45 72 117;
+      --blue-300: 48 86 148;
+      --blue-400: 96 165 250;
+      --blue-500: 96 165 250;
+      --blue-600: 147 197 253;
+      --blue-700: 147 197 253;
+      --blue-800: 191 219 254;
+      --blue-900: 219 234 254;
+      --indigo-50: 47 50 78;
+      --indigo-100: 53 56 97;
+      --indigo-200: 59 62 116;
+      --indigo-300: 68 72 146;
+      --indigo-400: 129 140 248;
+      --indigo-500: 129 140 248;
+      --indigo-600: 165 180 252;
+      --indigo-700: 165 180 252;
+      --indigo-800: 199 210 254;
+      --indigo-900: 224 231 255;
+      --rose-50: 67 45 57;
+      --rose-100: 87 47 61;
+      --rose-200: 108 49 66;
+      --rose-300: 141 52 72;
+      --rose-400: 251 113 133;
+      --rose-500: 251 113 133;
+      --rose-600: 253 164 175;
+      --rose-700: 253 164 175;
+      --rose-800: 254 205 211;
+      --rose-900: 255 228 230;
+      --red-50: 66 46 53;
+      --red-100: 86 48 55;
+      --red-200: 106 51 57;
+      --red-300: 138 55 60;
+      --red-400: 248 113 113;
+      --red-500: 248 113 113;
+      --red-600: 252 165 165;
+      --red-700: 252 165 165;
+      --red-800: 254 202 202;
+      --red-900: 254 226 226;
+      --amber-50: 67 58 45;
+      --amber-100: 88 70 41;
+      --amber-200: 108 81 37;
+      --amber-300: 142 100 31;
+      --amber-400: 251 191 36;
+      --amber-500: 251 191 36;
+      --amber-600: 252 211 77;
+      --amber-700: 252 211 77;
+      --amber-800: 253 230 138;
+      --amber-900: 254 243 199;
+      --green-50: 37 64 57;
+      --green-100: 37 79 61;
+      --green-200: 37 95 66;
+      --green-300: 36 120 72;
+      --green-400: 74 222 128;
+      --green-500: 74 222 128;
+      --green-600: 134 239 172;
+      --green-700: 134 239 172;
+      --green-800: 187 247 208;
+      --green-900: 220 252 231;
+    }
+  }
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+    --c-white: 38 42 51;
+    --c-ink: 230 232 235;
+    --c-brand: 88 196 220;
+    --c-brand-dark: 125 211 230;
+    --c-sidebar: 22 24 29;
+    --c-sidebar-hover: 36 40 48;
+    --gray-50: 27 30 36;
+    --gray-100: 48 53 63;
+    --gray-200: 58 64 76;
+    --gray-300: 74 81 96;
+    --gray-400: 107 114 128;
+    --gray-500: 139 147 160;
+    --gray-600: 163 171 181;
+    --gray-700: 196 201 208;
+    --gray-800: 216 220 225;
+    --gray-900: 230 232 235;
+    --blue-50: 41 54 78;
+    --blue-100: 43 63 98;
+    --blue-200: 45 72 117;
+    --blue-300: 48 86 148;
+    --blue-400: 96 165 250;
+    --blue-500: 96 165 250;
+    --blue-600: 147 197 253;
+    --blue-700: 147 197 253;
+    --blue-800: 191 219 254;
+    --blue-900: 219 234 254;
+    --indigo-50: 47 50 78;
+    --indigo-100: 53 56 97;
+    --indigo-200: 59 62 116;
+    --indigo-300: 68 72 146;
+    --indigo-400: 129 140 248;
+    --indigo-500: 129 140 248;
+    --indigo-600: 165 180 252;
+    --indigo-700: 165 180 252;
+    --indigo-800: 199 210 254;
+    --indigo-900: 224 231 255;
+    --rose-50: 67 45 57;
+    --rose-100: 87 47 61;
+    --rose-200: 108 49 66;
+    --rose-300: 141 52 72;
+    --rose-400: 251 113 133;
+    --rose-500: 251 113 133;
+    --rose-600: 253 164 175;
+    --rose-700: 253 164 175;
+    --rose-800: 254 205 211;
+    --rose-900: 255 228 230;
+    --red-50: 66 46 53;
+    --red-100: 86 48 55;
+    --red-200: 106 51 57;
+    --red-300: 138 55 60;
+    --red-400: 248 113 113;
+    --red-500: 248 113 113;
+    --red-600: 252 165 165;
+    --red-700: 252 165 165;
+    --red-800: 254 202 202;
+    --red-900: 254 226 226;
+    --amber-50: 67 58 45;
+    --amber-100: 88 70 41;
+    --amber-200: 108 81 37;
+    --amber-300: 142 100 31;
+    --amber-400: 251 191 36;
+    --amber-500: 251 191 36;
+    --amber-600: 252 211 77;
+    --amber-700: 252 211 77;
+    --amber-800: 253 230 138;
+    --amber-900: 254 243 199;
+    --green-50: 37 64 57;
+    --green-100: 37 79 61;
+    --green-200: 37 95 66;
+    --green-300: 36 120 72;
+    --green-400: 74 222 128;
+    --green-500: 74 222 128;
+    --green-600: 134 239 172;
+    --green-700: 134 239 172;
+    --green-800: 187 247 208;
+    --green-900: 220 252 231;
+  }
+  /* Always-dark areas keep white text, light grays and the React cyan accent. */
+  #sidebar, .on-dark {
+    --c-white: 255 255 255;
+    --c-brand: 97 218 251;
+    --c-brand-dark: 88 196 220;
+    --gray-50: 249 250 251;
+    --gray-100: 243 244 246;
+    --gray-200: 229 231 235;
+    --gray-300: 209 213 219;
+    --gray-400: 156 163 175;
+    --gray-500: 156 163 175;
+    --gray-600: 75 85 99;
+    --gray-700: 55 65 81;
+    --gray-800: 31 41 55;
+    --gray-900: 17 24 39;
+  }
+
+  /* Inline SVG figures: their fixed colours follow the theme. */
+  svg [fill="#ffffff"] { fill: rgb(var(--c-white)); }
+  svg [fill="#1f2430"] { fill: rgb(var(--c-ink)); }
+  svg [stroke="#1f2430"] { stroke: rgb(var(--c-ink)); }
+  svg [fill="#374151"] { fill: rgb(var(--gray-700)); }
+  svg [fill="#f1f3f5"],
+  svg [fill="#f3f4f6"] { fill: rgb(var(--gray-100)); }
+  svg [stroke="#9ca3af"] { stroke: rgb(var(--gray-400)); }
+
+  html { scroll-behavior: smooth; }
+  body { font-family: 'Roboto', sans-serif; }
+
+  /* Sidebar */
+  #sidebar {
+    transition: transform 0.25s ease-in-out;
+  }
+  #sidebar::-webkit-scrollbar { width: 6px; }
+  #sidebar::-webkit-scrollbar-thumb { background: #3a4052; border-radius: 4px; }
+
+  .step-link { position: relative; }
+  .step-link.is-active {
+    background-color: rgba(97, 218, 251, 0.12);
+    border-left: 3px solid #61dafb;
+    color: #ffffff;
+  }
+  .step-link .step-marker {
+    width: 1.75rem;
+    height: 1.75rem;
+    flex-shrink: 0;
+  }
+  .step-link.is-completed .step-marker .marker-number { display: none; }
+  .step-link.is-completed .step-marker .marker-check { display: flex; }
+  .step-link .step-marker .marker-check { display: none; }
+
+  /* Progress bar */
+  #progress-track {
+    height: 4px;
+    background: rgb(var(--gray-200));
+  }
+  #progress-bar {
+    height: 4px;
+    background: linear-gradient(90deg, rgb(var(--c-brand)), #61dafb);
+    width: 0%;
+    transition: width 0.3s ease-in-out;
+  }
+
+  /* Step panels */
+  .step-panel { display: none; }
+  .step-panel.is-active { display: block; }
+
+  /* Content cards */
+  .md-card {
+    background: rgb(var(--c-white));
+    border-radius: 0.75rem;
+    box-shadow: 0 1px 2px rgba(15,23,42,0.05), 0 1px 3px rgba(15,23,42,0.06);
+    border: 1px solid rgb(var(--gray-200));
+  }
+
+  /* Code blocks + copy button */
+  .code-block-wrapper { position: relative; }
+  .code-block-wrapper pre[class*="language-"] {
+    margin: 0;
+    border: 1px solid rgb(var(--gray-200));
+    border-radius: 0.5rem;
+    max-height: 32rem;
+  }
+  .copy-btn {
+    position: absolute;
+    top: 0.5rem;
+    right: 0.5rem;
+    z-index: 10;
+    font-size: 0.75rem;
+    line-height: 1;
+    padding: 0.4rem 0.6rem;
+    border-radius: 0.375rem;
+    background: rgba(255,255,255,0.1);
+    color: #d4d4d4;
+    border: 1px solid rgba(255,255,255,0.15);
+    cursor: pointer;
+    transition: background 0.15s ease-in-out;
+  }
+  .copy-btn:hover { background: rgba(255,255,255,0.2); }
+  .copy-btn.copied { color: #4ade80; border-color: #4ade80; }
+
+  /* Desktop sidebar collapse (the mobile menu keeps its own overlay) */
+  @media (min-width: 768px) {
+    html.sidebar-collapsed #sidebar { display: none; }
+  }
+
+  /* Quiz reset button, added next to each score line */
+  .quiz-score-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem 1rem;
+  }
+  .quiz-reset-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.3rem 0.7rem;
+    font-size: 0.8125rem;
+    border: 1px solid rgb(var(--gray-300));
+    border-radius: 0.375rem;
+    background: rgb(var(--c-white));
+    color: rgb(var(--gray-600));
+    cursor: pointer;
+  }
+  .quiz-reset-btn:hover { background: rgb(var(--gray-50)); color: rgb(var(--gray-900)); }
+  .quiz-reset-btn:focus-visible { outline: 2px solid rgb(var(--c-brand)); outline-offset: 2px; }
+  .quiz-reset-btn[data-armed="true"] {
+    border-color: rgb(var(--rose-600));
+    background: rgb(var(--rose-50));
+    color: rgb(var(--rose-800));
+  }
+
+  /* Mobile sidebar */
+  @media (max-width: 767px) {
+    #sidebar {
+      position: fixed;
+      inset: 0 auto 0 0;
+      z-index: 40;
+      transform: translateX(-100%);
+      width: 85vw;
+      max-width: 20rem;
+    }
+    #sidebar.is-open { transform: translateX(0); }
+    #sidebar-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.5);
+      z-index: 30;
+    }
+    #sidebar-overlay.is-open { display: block; }
+  }
+
+  /* Quiz */
+  .quiz-option {
+    display: block;
+    width: 100%;
+    text-align: left;
+    padding: 0.6rem 0.9rem;
+    border: 1px solid rgb(var(--gray-300));
+    border-radius: 0.375rem;
+    background: rgb(var(--c-white));
+    color: inherit;
+    cursor: pointer;
+  }
+  .quiz-option:hover:not(:disabled) { background: rgb(var(--gray-50)); }
+  .quiz-option:focus-visible { outline: 2px solid rgb(var(--c-brand)); outline-offset: 2px; }
+  .quiz-option:disabled { cursor: default; }
+  .quiz-option.is-correct { border-color: rgb(var(--green-600)); background: rgb(var(--green-50)); }
+  .quiz-option.is-wrong { border-color: rgb(var(--rose-600)); background: rgb(var(--rose-50)); }
+</style>
+</head>
+<body class="bg-gray-50 text-gray-900 antialiased">
+
+<div class="flex h-screen overflow-hidden">
+
+  <!-- Mobile overlay -->
+  <div id="sidebar-overlay"></div>
+
+  <!-- Sidebar -->
+  <aside id="sidebar" class="bg-sidebar text-gray-300 w-72 flex-shrink-0 flex flex-col overflow-y-auto">
+    <div class="px-5 py-5 border-b border-white/10">
+      <p class="text-xs uppercase tracking-wide text-gray-400">IAM1 - Systèmes d'exploitation mobiles</p>
+      <h1 class="text-white font-medium text-base mt-1">Systèmes d'exploitation mobiles</h1>
+      <p class="text-xs text-gray-400 mt-1" id="sidebar-session-title">Session 02 - Ordonnancement et noyau temps réel</p>
+    </div>
+    <nav class="flex-1 py-2" aria-label="Étapes du codelab">
+      <ul id="step-nav-list">
+<li>
+<a href="#step-1" class="step-link flex items-center gap-3 px-5 py-3 hover:bg-sidebar-hover" data-step="step-1">
+<span class="step-marker rounded-full bg-white/10 flex items-center justify-center text-xs">
+<span class="marker-number">1</span>
+<i class="marker-check fa-solid fa-check items-center justify-center text-brand" aria-hidden="true"></i>
+</span>
+<span>Prérequis et objectifs</span>
+</a>
+</li>
+<li data-nav-section="cours" class="px-5 pt-4 pb-1 text-xs uppercase tracking-wide text-gray-500">Cours (08h30)</li>
+<li>
+<a href="#step-2" class="step-link flex items-center gap-3 px-5 py-3 hover:bg-sidebar-hover" data-step="step-2">
+<span class="step-marker rounded-full bg-white/10 flex items-center justify-center text-xs">
+<span class="marker-number">2</span>
+<i class="marker-check fa-solid fa-check items-center justify-center text-brand" aria-hidden="true"></i>
+</span>
+<span>Cours — Processus, threads et ordonnanceur</span>
+</a>
+</li>
+<li>
+<a href="#step-3" class="step-link flex items-center gap-3 px-5 py-3 hover:bg-sidebar-hover" data-step="step-3">
+<span class="step-marker rounded-full bg-white/10 flex items-center justify-center text-xs">
+<span class="marker-number">3</span>
+<i class="marker-check fa-solid fa-check items-center justify-center text-brand" aria-hidden="true"></i>
+</span>
+<span>Cours — Les politiques d&#x27;ordonnancement de Linux</span>
+</a>
+</li>
+<li>
+<a href="#step-4" class="step-link flex items-center gap-3 px-5 py-3 hover:bg-sidebar-hover" data-step="step-4">
+<span class="step-marker rounded-full bg-white/10 flex items-center justify-center text-xs">
+<span class="marker-number">4</span>
+<i class="marker-check fa-solid fa-check items-center justify-center text-brand" aria-hidden="true"></i>
+</span>
+<span>Cours — Temps réel dur, temps réel mou, latence</span>
+</a>
+</li>
+<li>
+<a href="#step-5" class="step-link flex items-center gap-3 px-5 py-3 hover:bg-sidebar-hover" data-step="step-5">
+<span class="step-marker rounded-full bg-white/10 flex items-center justify-center text-xs">
+<span class="marker-number">5</span>
+<i class="marker-check fa-solid fa-check items-center justify-center text-brand" aria-hidden="true"></i>
+</span>
+<span>Cours — Deux algorithmes classiques : RM et EDF</span>
+</a>
+</li>
+<li>
+<a href="#step-6" class="step-link flex items-center gap-3 px-5 py-3 hover:bg-sidebar-hover" data-step="step-6">
+<span class="step-marker rounded-full bg-white/10 flex items-center justify-center text-xs">
+<span class="marker-number">6</span>
+<i class="marker-check fa-solid fa-check items-center justify-center text-brand" aria-hidden="true"></i>
+</span>
+<span>Cours — L&#x27;inversion de priorité</span>
+</a>
+</li>
+<li>
+<a href="#step-7" class="step-link flex items-center gap-3 px-5 py-3 hover:bg-sidebar-hover" data-step="step-7">
+<span class="step-marker rounded-full bg-white/10 flex items-center justify-center text-xs">
+<span class="marker-number">7</span>
+<i class="marker-check fa-solid fa-check items-center justify-center text-brand" aria-hidden="true"></i>
+</span>
+<span>Cours — PREEMPT_RT : rendre Linux temps réel</span>
+</a>
+</li>
+<li>
+<a href="#step-8" class="step-link flex items-center gap-3 px-5 py-3 hover:bg-sidebar-hover" data-step="step-8">
+<span class="step-marker rounded-full bg-white/10 flex items-center justify-center text-xs">
+<span class="marker-number">8</span>
+<i class="marker-check fa-solid fa-check items-center justify-center text-brand" aria-hidden="true"></i>
+</span>
+<span>Cours — Quiz et questions</span>
+</a>
+</li>
+<li data-nav-section="atelier" class="px-5 pt-4 pb-1 text-xs uppercase tracking-wide text-gray-500">Atelier (10h10)</li>
+<li>
+<a href="#step-9" class="step-link flex items-center gap-3 px-5 py-3 hover:bg-sidebar-hover" data-step="step-9">
+<span class="step-marker rounded-full bg-white/10 flex items-center justify-center text-xs">
+<span class="marker-number">9</span>
+<i class="marker-check fa-solid fa-check items-center justify-center text-brand" aria-hidden="true"></i>
+</span>
+<span>Étape 1 — ajouter les outils de test (à la maison)</span>
+</a>
+</li>
+<li>
+<a href="#step-10" class="step-link flex items-center gap-3 px-5 py-3 hover:bg-sidebar-hover" data-step="step-10">
+<span class="step-marker rounded-full bg-white/10 flex items-center justify-center text-xs">
+<span class="marker-number">10</span>
+<i class="marker-check fa-solid fa-check items-center justify-center text-brand" aria-hidden="true"></i>
+</span>
+<span>Étape 2 — mesurer le noyau standard</span>
+</a>
+</li>
+<li>
+<a href="#step-11" class="step-link flex items-center gap-3 px-5 py-3 hover:bg-sidebar-hover" data-step="step-11">
+<span class="step-marker rounded-full bg-white/10 flex items-center justify-center text-xs">
+<span class="marker-number">11</span>
+<i class="marker-check fa-solid fa-check items-center justify-center text-brand" aria-hidden="true"></i>
+</span>
+<span>Étape 3 — compiler un noyau PREEMPT_RT (à la maison)</span>
+</a>
+</li>
+<li>
+<a href="#step-12" class="step-link flex items-center gap-3 px-5 py-3 hover:bg-sidebar-hover" data-step="step-12">
+<span class="step-marker rounded-full bg-white/10 flex items-center justify-center text-xs">
+<span class="marker-number">12</span>
+<i class="marker-check fa-solid fa-check items-center justify-center text-brand" aria-hidden="true"></i>
+</span>
+<span>Étape 4 — mesurer le noyau temps réel</span>
+</a>
+</li>
+<li>
+<a href="#step-13" class="step-link flex items-center gap-3 px-5 py-3 hover:bg-sidebar-hover" data-step="step-13">
+<span class="step-marker rounded-full bg-white/10 flex items-center justify-center text-xs">
+<span class="marker-number">13</span>
+<i class="marker-check fa-solid fa-check items-center justify-center text-brand" aria-hidden="true"></i>
+</span>
+<span>Étape 5 — écrire une tâche périodique</span>
+</a>
+</li>
+<li>
+<a href="#step-14" class="step-link flex items-center gap-3 px-5 py-3 hover:bg-sidebar-hover" data-step="step-14">
+<span class="step-marker rounded-full bg-white/10 flex items-center justify-center text-xs">
+<span class="marker-number">14</span>
+<i class="marker-check fa-solid fa-check items-center justify-center text-brand" aria-hidden="true"></i>
+</span>
+<span>Étape 6 — comparer les politiques</span>
+</a>
+</li>
+<li>
+<a href="#step-15" class="step-link flex items-center gap-3 px-5 py-3 hover:bg-sidebar-hover" data-step="step-15">
+<span class="step-marker rounded-full bg-white/10 flex items-center justify-center text-xs">
+<span class="marker-number">15</span>
+<i class="marker-check fa-solid fa-check items-center justify-center text-brand" aria-hidden="true"></i>
+</span>
+<span>Dépannage</span>
+</a>
+</li>
+<li data-nav-section="fin" class="px-5 pt-4 pb-1 text-xs uppercase tracking-wide text-gray-500">Rendu</li>
+<li>
+<a href="#step-16" class="step-link flex items-center gap-3 px-5 py-3 hover:bg-sidebar-hover" data-step="step-16">
+<span class="step-marker rounded-full bg-white/10 flex items-center justify-center text-xs">
+<span class="marker-number">16</span>
+<i class="marker-check fa-solid fa-check items-center justify-center text-brand" aria-hidden="true"></i>
+</span>
+<span>Livrable</span>
+</a>
+</li>
+<li>
+<a href="#step-17" class="step-link flex items-center gap-3 px-5 py-3 hover:bg-sidebar-hover" data-step="step-17">
+<span class="step-marker rounded-full bg-white/10 flex items-center justify-center text-xs">
+<span class="marker-number">17</span>
+<i class="marker-check fa-solid fa-check items-center justify-center text-brand" aria-hidden="true"></i>
+</span>
+<span>Défi (bonus)</span>
+</a>
+</li>
+</ul>
+    </nav>
+    <div class="px-5 py-4 border-t border-white/10 text-xs text-gray-500">
+      <a href="index.html" class="hover:text-gray-300"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i> Retour au sommaire</a>
+    </div>
+  </aside>
+
+  <!-- Main column -->
+  <div class="flex-1 flex flex-col overflow-hidden">
+
+    <!-- Header -->
+    <header class="bg-white border-b border-gray-200 px-4 md:px-6 py-3 flex items-center gap-4">
+      <button id="sidebar-toggle" class="md:hidden text-gray-600 hover:text-gray-900" aria-label="Ouvrir le menu des étapes">
+        <i class="fa-solid fa-bars text-lg" aria-hidden="true"></i>
+      </button>
+      <button id="sidebar-collapse" type="button" class="hidden md:inline-flex items-center px-2.5 py-2 rounded-md border border-gray-300 text-gray-600 hover:bg-gray-100 text-sm" aria-label="Masquer le menu des étapes" aria-controls="sidebar" aria-expanded="true" title="Masquer le menu des étapes">
+        <i class="fa-solid fa-table-columns" aria-hidden="true"></i>
+      </button>
+      <div class="flex-1 min-w-0">
+        <p class="text-xs text-gray-500">Session 02 - IAM1 Systèmes d'exploitation mobiles</p>
+        <h2 id="current-step-title" class="font-medium text-gray-900 truncate">Prérequis et objectifs</h2>
+      </div>
+      <div class="flex items-center gap-2">
+        <button id="theme-toggle" type="button" class="px-2.5 py-2 rounded-md border border-gray-300 text-gray-600 hover:bg-gray-100 text-sm" aria-label="Thème automatique. Passer au thème clair" title="Thème : automatique">
+          <i class="fa-solid fa-circle-half-stroke" aria-hidden="true"></i>
+        </button>
+        <button id="prev-step" class="px-3 py-2 rounded-md border border-gray-300 text-gray-600 hover:bg-gray-100 disabled:opacity-40 disabled:cursor-not-allowed text-sm flex items-center gap-2" aria-label="Étape précédente">
+          <i class="fa-solid fa-chevron-left" aria-hidden="true"></i>
+          <span class="hidden sm:inline">Précédent</span>
+        </button>
+        <button id="next-step" class="px-3 py-2 rounded-md bg-brand text-white hover:bg-brand-dark disabled:opacity-40 disabled:cursor-not-allowed text-sm flex items-center gap-2" aria-label="Étape suivante">
+          <span class="hidden sm:inline">Suivant</span>
+          <i class="fa-solid fa-chevron-right" aria-hidden="true"></i>
+        </button>
+      </div>
+    </header>
+
+    <!-- Progress bar -->
+    <div id="progress-track" class="w-full">
+      <div id="progress-bar"></div>
+    </div>
+
+    <!-- Content -->
+    <main id="content" class="flex-1 overflow-y-auto">
+      <div class="max-w-4xl mx-auto px-4 md:px-6 py-8 space-y-6">
+<section id="step-1" class="step-panel is-active" data-title="Prérequis et objectifs">
+<div class="md-card p-6">
+<h3 class="text-xl font-medium mb-3 flex items-center gap-2"><i class="fa-solid fa-flag text-brand" aria-hidden="true"></i> Objectifs et organisation</h3>
+<p class="text-gray-700 leading-relaxed mb-3"><strong>Module :</strong> Systèmes d'exploitation mobiles, IAM 1 <strong>Séance :</strong> vendredi 15/01 (cours 08h30, atelier 10h10, Labo 9) <strong>Durée estimée :</strong> 1 h 15 de lecture + 3 h de pratique <strong>Rendu :</strong> jeudi 21/01 avant 23h59</p>
+<p class="text-gray-700 leading-relaxed mb-3"><strong>Prérequis :</strong> le codelab 1 est terminé. Votre système Buildroot démarre dans QEMU, avec votre overlay <code class="bg-gray-100 px-1.5 py-0.5 rounded text-sm">overlay-iam</code>.</p>
+<div class="border-l-4 border-blue-500 bg-blue-50 p-4 rounded flex gap-3 my-4"><i class="fa-solid fa-circle-info text-blue-500 mt-1" aria-hidden="true"></i><div class="text-sm text-gray-800"><p class="text-gray-700 leading-relaxed mb-3"><strong>À lancer à la maison avant le 15/01 :</strong> les étapes 1 et 3 de la partie B déclenchent deux compilations (environ 5 min puis 15 à 30 min). Faites-les avant la séance.</p></div></div>
+
+</div>
+<div class="md-card p-6 mt-6">
+<h3 class="text-lg font-medium mb-3 flex items-center gap-2"><i class="fa-solid fa-circle-info text-brand" aria-hidden="true"></i> Ce que vous allez apprendre</h3>
+<ul class="list-disc pl-6 space-y-1 text-gray-700 mb-3">
+<li>Comment un OS choisit quel thread exécuter, et les politiques d'ordonnancement de Linux.</li>
+<li>La différence entre temps réel dur et mou, et deux algorithmes classiques : RM et EDF.</li>
+<li>L'inversion de priorité et sa solution.</li>
+<li>Ce que change un noyau PREEMPT_RT.</li>
+</ul>
+
+</div>
+<div class="md-card p-6 mt-6">
+<h3 class="text-lg font-medium mb-3 flex items-center gap-2"><i class="fa-solid fa-circle-info text-brand" aria-hidden="true"></i> Ce que vous allez construire</h3>
+<p class="text-gray-700 leading-relaxed mb-3">Vous allez mesurer la latence de votre système avec <code class="bg-gray-100 px-1.5 py-0.5 rounded text-sm">cyclictest</code>, sur un noyau standard puis sur un noyau temps réel que vous aurez compilé vous-même. Vous écrirez ensuite une tâche périodique en C, compilée en croisé, et comparerez son comportement selon sa politique d'ordonnancement.</p>
+
+</div>
+</section>
+
+<section id="step-2" class="step-panel" data-title="Cours — Processus, threads et ordonnanceur">
+<div class="md-card p-6">
+<h3 class="text-xl font-medium mb-3 flex items-center gap-2"><i class="fa-solid fa-book-open text-brand" aria-hidden="true"></i> Processus, threads et ordonnanceur</h3>
+<p class="text-gray-700 leading-relaxed mb-3">Un <strong>processus</strong> est un programme en cours d'exécution, avec son propre espace mémoire. Un <strong>thread</strong> est un fil d'exécution à l'intérieur d'un processus. Les threads d'un même processus partagent la mémoire. Pour le noyau Linux, l'unité ordonnancée est le thread (une « tâche »).</p>
+<p class="text-gray-700 leading-relaxed mb-3">Une tâche est toujours dans l'un de ces états :</p>
+<pre><code class="language-none">            élue par l&#39;ordonnanceur
+   PRÊTE  -------------------------&gt;  EN COURS
+     ^    &lt;-------------------------     |
+     |        préemptée                  | attend une E/S,
+     |                                   | un verrou, un timer
+     +----------- BLOQUÉE &lt;--------------+
+          l&#39;événement arrive</code></pre>
+<p class="text-gray-700 leading-relaxed mb-3">L'<strong>ordonnanceur</strong> décide quelle tâche prête passe en cours d'exécution, sur quel cœur et pour combien de temps. Ses objectifs se contredisent : équité, débit, réactivité, économie d'énergie. Sur mobile, s'ajoute une contrainte forte : l'interface doit produire une image toutes les 16 ms (60 Hz), voire 8 ms (120 Hz), sinon l'utilisateur voit des saccades.</p>
+
+</div>
+</section>
+
+<section id="step-3" class="step-panel" data-title="Cours — Les politiques d&#x27;ordonnancement de Linux">
+<div class="md-card p-6">
+<h3 class="text-xl font-medium mb-3 flex items-center gap-2"><i class="fa-solid fa-book-open text-brand" aria-hidden="true"></i> Les politiques d&#x27;ordonnancement de Linux</h3>
+<div class="overflow-x-auto my-4"><table class="w-full text-sm text-left border border-gray-200">
+<thead class="bg-gray-100 text-gray-700">
+<tr class="header">
+<th scope="col" class="px-3 py-2">Politique</th>
+<th scope="col" class="px-3 py-2">Priorité</th>
+<th scope="col" class="px-3 py-2">Comportement</th>
+<th scope="col" class="px-3 py-2">Usage</th>
+</tr>
+</thead>
+<tbody class="text-gray-700">
+<tr class="odd">
+<td class="px-3 py-2 align-top"><code class="bg-gray-100 px-1.5 py-0.5 rounded text-sm">SCHED_OTHER</code> (normal)</td>
+<td class="px-3 py-2 align-top">« nice » de -20 à +19</td>
+<td class="px-3 py-2 align-top">Partage équitable du processeur. Algorithme <strong>EEVDF</strong> depuis Linux 6.6 (avant : CFS)</td>
+<td class="px-3 py-2 align-top">Presque tous les programmes</td>
+</tr>
+<tr class="even">
+<td class="px-3 py-2 align-top"><code class="bg-gray-100 px-1.5 py-0.5 rounded text-sm">SCHED_BATCH</code>, <code class="bg-gray-100 px-1.5 py-0.5 rounded text-sm">SCHED_IDLE</code></td>
+<td class="px-3 py-2 align-top"></td>
+<td class="px-3 py-2 align-top">Variantes moins prioritaires pour les calculs de fond</td>
+<td class="px-3 py-2 align-top">Tâches non interactives</td>
+</tr>
+<tr class="odd">
+<td class="px-3 py-2 align-top"><code class="bg-gray-100 px-1.5 py-0.5 rounded text-sm">SCHED_FIFO</code></td>
+<td class="px-3 py-2 align-top">1 à 99</td>
+<td class="px-3 py-2 align-top">Temps réel : la tâche garde le processeur jusqu'à ce qu'elle se bloque ou qu'une tâche plus prioritaire arrive</td>
+<td class="px-3 py-2 align-top">Audio, commande de moteur</td>
+</tr>
+<tr class="even">
+<td class="px-3 py-2 align-top"><code class="bg-gray-100 px-1.5 py-0.5 rounded text-sm">SCHED_RR</code></td>
+<td class="px-3 py-2 align-top">1 à 99</td>
+<td class="px-3 py-2 align-top">Comme FIFO, mais les tâches de même priorité se partagent le processeur par tranches de temps</td>
+<td class="px-3 py-2 align-top">Plusieurs tâches RT de même niveau</td>
+</tr>
+<tr class="odd">
+<td class="px-3 py-2 align-top"><code class="bg-gray-100 px-1.5 py-0.5 rounded text-sm">SCHED_DEADLINE</code></td>
+<td class="px-3 py-2 align-top">(runtime, period, deadline)</td>
+<td class="px-3 py-2 align-top">Le noyau réserve un budget de temps par période, ordonnancé par échéance (EDF)</td>
+<td class="px-3 py-2 align-top">Tâches périodiques aux garanties fortes</td>
+</tr>
+</tbody>
+</table></div>
+<p class="text-gray-700 leading-relaxed mb-3">Une tâche <code class="bg-gray-100 px-1.5 py-0.5 rounded text-sm">SCHED_FIFO</code> ou <code class="bg-gray-100 px-1.5 py-0.5 rounded text-sm">SCHED_RR</code> passe <strong>toujours</strong> avant toute tâche <code class="bg-gray-100 px-1.5 py-0.5 rounded text-sm">SCHED_OTHER</code>. Par sécurité, Linux réserve tout de même 5 % du temps aux tâches normales (<code class="bg-gray-100 px-1.5 py-0.5 rounded text-sm">/proc/sys/kernel/sched_rt_runtime_us</code> = 950000 sur 1000000).</p>
+<p class="text-gray-700 leading-relaxed mb-3"><strong>Lien avec le mobile :</strong> Android place les threads audio et certains threads d'affichage en <code class="bg-gray-100 px-1.5 py-0.5 rounded text-sm">SCHED_FIFO</code>. Il regroupe aussi les applications en premier plan et en arrière-plan avec les cgroups, pour donner le processeur à ce que l'utilisateur regarde.</p>
+
+</div>
+</section>
+
+<section id="step-4" class="step-panel" data-title="Cours — Temps réel dur, temps réel mou, latence">
+<div class="md-card p-6">
+<h3 class="text-xl font-medium mb-3 flex items-center gap-2"><i class="fa-solid fa-book-open text-brand" aria-hidden="true"></i> Temps réel dur, temps réel mou, latence</h3>
+<p class="text-gray-700 leading-relaxed mb-3">Un système est <strong>temps réel</strong> quand un résultat juste mais <strong>en retard</strong> est un résultat faux.</p>
+<ul class="list-disc pl-6 space-y-1 text-gray-700 mb-3">
+<li><strong>Temps réel dur :</strong> rater une échéance est une défaillance (airbag, freinage, pacemaker).</li>
+<li><strong>Temps réel mou :</strong> rater une échéance dégrade la qualité sans catastrophe (saccade vidéo, craquement audio).</li>
+</ul>
+<p class="text-gray-700 leading-relaxed mb-3">La <strong>latence</strong> est le délai entre l'événement (une interruption, la fin d'un timer) et le moment où la tâche qui doit y réagir s'exécute vraiment. Ce qui compte en temps réel, ce n'est pas la latence moyenne, mais la <strong>latence maximale</strong> : le pire cas.</p>
+
+</div>
+</section>
+
+<section id="step-5" class="step-panel" data-title="Cours — Deux algorithmes classiques : RM et EDF">
+<div class="md-card p-6">
+<h3 class="text-xl font-medium mb-3 flex items-center gap-2"><i class="fa-solid fa-book-open text-brand" aria-hidden="true"></i> Deux algorithmes classiques : RM et EDF</h3>
+<p class="text-gray-700 leading-relaxed mb-3">On modélise chaque tâche périodique i par son temps d'exécution Ci et sa période Pi (l'échéance est la fin de la période). Le taux d'utilisation du processeur est :</p>
+<p class="text-center text-lg font-medium text-gray-900 my-4">U = C<sub>1</sub>/P<sub>1</sub> + C<sub>2</sub>/P<sub>2</sub> + … + C<sub>n</sub>/P<sub>n</sub></p>
+
+<p class="text-gray-700 leading-relaxed mb-3"><strong>Rate Monotonic (RM)</strong> : priorité fixe, la tâche de plus courte période a la plus haute priorité. Condition <strong>suffisante</strong> (test de Liu et Layland) :</p>
+<p class="text-center text-lg font-medium text-gray-900 my-4">U ≤ n × (2<sup>1/n</sup> − 1)</p>
+
+<p class="text-gray-700 leading-relaxed mb-3">Soit 1 pour n = 1, 0,828 pour n = 2, 0,780 pour n = 3, et environ 0,69 pour n grand. Si le test échoue, on ne peut pas conclure : il faut calculer le temps de réponse de chaque tâche (voir le TD).</p>
+<p class="text-gray-700 leading-relaxed mb-3"><strong>Earliest Deadline First (EDF)</strong> : priorité dynamique, la tâche dont l'échéance est la plus proche passe en premier. Condition <strong>nécessaire et suffisante</strong> : U ≤ 1.</p>
+
+</div>
+</section>
+
+<section id="step-6" class="step-panel" data-title="Cours — L&#x27;inversion de priorité">
+<div class="md-card p-6">
+<h3 class="text-xl font-medium mb-3 flex items-center gap-2"><i class="fa-solid fa-book-open text-brand" aria-hidden="true"></i> L&#x27;inversion de priorité</h3>
+<p class="text-gray-700 leading-relaxed mb-3">Trois tâches : H (haute priorité), M (moyenne), B (basse). B prend un verrou. H se réveille et veut le même verrou : H attend B. Mais M, qui n'a pas besoin du verrou, préempte B. Résultat : <strong>H attend M</strong>, une tâche moins prioritaire. C'est l'inversion de priorité.</p>
+<p class="text-gray-700 leading-relaxed mb-3">Cas célèbre : la sonde Mars Pathfinder (1997) redémarrait sans cesse à cause de ce problème.</p>
+<p class="text-gray-700 leading-relaxed mb-3"><strong>Solution : l'héritage de priorité.</strong> Tant que B tient un verrou attendu par H, B hérite de la priorité de H. M ne peut plus préempter B, qui libère vite le verrou. Sous Linux, les mutex POSIX le permettent avec <code class="bg-gray-100 px-1.5 py-0.5 rounded text-sm">PTHREAD_PRIO_INHERIT</code>.</p>
+
+</div>
+</section>
+
+<section id="step-7" class="step-panel" data-title="Cours — PREEMPT_RT : rendre Linux temps réel">
+<div class="md-card p-6">
+<h3 class="text-xl font-medium mb-3 flex items-center gap-2"><i class="fa-solid fa-book-open text-brand" aria-hidden="true"></i> PREEMPT_RT : rendre Linux temps réel</h3>
+<p class="text-gray-700 leading-relaxed mb-3">Dans un noyau Linux standard, certaines portions du noyau ne peuvent pas être interrompues : spinlocks, gestionnaires d'interruption. Une tâche temps réel peut donc attendre longtemps qu'elles se terminent. <strong>PREEMPT_RT</strong> réduit ces zones au minimum :</p>
+<ul class="list-disc pl-6 space-y-1 text-gray-700 mb-3">
+<li>la plupart des spinlocks deviennent des mutex préemptibles, avec héritage de priorité ;</li>
+<li>les gestionnaires d'interruption s'exécutent dans des threads noyau, que l'on peut prioriser ;</li>
+<li>le noyau devient préemptible presque partout.</li>
+</ul>
+<p class="text-gray-700 leading-relaxed mb-3">Le résultat n'est pas un système plus rapide en moyenne (souvent un peu moins), mais une <strong>latence maximale bornée et beaucoup plus faible</strong>. Après 20 ans de développement hors de l'arbre officiel, PREEMPT_RT est intégré au noyau Linux depuis la version 6.12 (fin 2024) : c'est désormais une simple option de configuration.</p>
+
+</div>
+</section>
+
+<section id="step-8" class="step-panel" data-title="Cours — Quiz et questions">
+<div class="md-card p-6">
+<h3 class="text-xl font-medium mb-3 flex items-center gap-2"><i class="fa-solid fa-box-archive text-brand" aria-hidden="true"></i> Questions à rendre avec le compte rendu</h3>
+<ol type="1">
+<li>Quelle est la différence entre un processus et un thread ? Que partagent deux threads d'un même processus ?</li>
+<li>Une tâche <code class="bg-gray-100 px-1.5 py-0.5 rounded text-sm">SCHED_OTHER</code> de nice -20 et une tâche <code class="bg-gray-100 px-1.5 py-0.5 rounded text-sm">SCHED_FIFO</code> de priorité 1 sont prêtes. Laquelle s'exécute ? Pourquoi ?</li>
+<li>Quelle est la différence entre <code class="bg-gray-100 px-1.5 py-0.5 rounded text-sm">SCHED_FIFO</code> et <code class="bg-gray-100 px-1.5 py-0.5 rounded text-sm">SCHED_RR</code> ?</li>
+<li>Donnez un exemple de temps réel dur et un exemple de temps réel mou sur un smartphone.</li>
+<li>Pourquoi mesure-t-on la latence <strong>maximale</strong> plutôt que la latence moyenne ?</li>
+<li>Trois tâches : T1 (C = 1, P = 4), T2 (C = 2, P = 6), T3 (C = 1, P = 8). Calculez U. Le système est-il ordonnançable par RM selon le test de Liu et Layland ? Par EDF ?</li>
+<li>Expliquez l'inversion de priorité avec un exemple, puis sa solution.</li>
+<li>Citez deux modifications apportées au noyau par PREEMPT_RT.</li>
+</ol>
+
+</div>
+<div class="md-card p-6 mt-6">
+<h3 class="text-lg font-medium mb-3 flex items-center gap-2"><i class="fa-solid fa-circle-question text-brand" aria-hidden="true"></i> Quiz éclair (auto-évaluation)</h3>
+<div class="quiz-question mb-6" id="quiz-s02-q01" data-answer="b">
+<p class="font-medium text-gray-900 mb-3">Une tâche SCHED_FIFO de priorité 10 et une tâche SCHED_OTHER de nice -20 sont prêtes sur un seul cœur. Laquelle s'exécute ?</p>
+<div class="space-y-2" role="group" aria-label="Réponses à la question 1">
+<button type="button" class="quiz-option" data-option="a">La tâche SCHED_OTHER, car nice -20 est le maximum</button>
+<button type="button" class="quiz-option" data-option="b">La tâche SCHED_FIFO</button>
+<button type="button" class="quiz-option" data-option="c">Elles alternent à parts égales</button>
+</div>
+<p class="quiz-feedback text-sm font-medium text-gray-900 mt-3" aria-live="polite" hidden></p>
+<p class="quiz-explain text-sm text-gray-700 mt-1" hidden>Toute tâche temps réel passe avant toute tâche normale ; le nice ne départage que les tâches SCHED_OTHER entre elles.</p>
+</div>
+<div class="quiz-question mb-6" id="quiz-s02-q02" data-answer="c">
+<p class="font-medium text-gray-900 mb-3">Après l'activation de PREEMPT_RT, quelle mesure de cyclictest doit surtout s'améliorer sous charge ?</p>
+<div class="space-y-2" role="group" aria-label="Réponses à la question 2">
+<button type="button" class="quiz-option" data-option="a">Min</button>
+<button type="button" class="quiz-option" data-option="b">Avg</button>
+<button type="button" class="quiz-option" data-option="c">Max</button>
+</div>
+<p class="quiz-feedback text-sm font-medium text-gray-900 mt-3" aria-live="polite" hidden></p>
+<p class="quiz-explain text-sm text-gray-700 mt-1" hidden>PREEMPT_RT borne le pire cas. La moyenne reste semblable, parfois un peu moins bonne.</p>
+</div>
+<div class="quiz-question mb-6" id="quiz-s02-q03" data-answer="b">
+<p class="font-medium text-gray-900 mb-3">Trois tâches ont U = 0,75. Que garantit EDF ?</p>
+<div class="space-y-2" role="group" aria-label="Réponses à la question 3">
+<button type="button" class="quiz-option" data-option="a">Rien, il faut U ≤ 0,69</button>
+<button type="button" class="quiz-option" data-option="b">Toutes les échéances sont respectées</button>
+<button type="button" class="quiz-option" data-option="c">Seulement la tâche la plus prioritaire</button>
+</div>
+<p class="quiz-feedback text-sm font-medium text-gray-900 mt-3" aria-live="polite" hidden></p>
+<p class="quiz-explain text-sm text-gray-700 mt-1" hidden>Pour EDF, U ≤ 1 est une condition nécessaire et suffisante.</p>
+</div>
+<p class="text-sm text-gray-600">Score de la session : <span data-quiz-score>0 / 0</span> (bonnes réponses au premier essai). Ce quiz n'est pas noté : il vous sert à vérifier votre compréhension avant de répondre aux questions à rendre.</p>
+</div>
+</section>
+
+<section id="step-9" class="step-panel" data-title="Étape 1 — ajouter les outils de test (à la maison)">
+<div class="md-card p-6">
+<h3 class="text-xl font-medium mb-3 flex items-center gap-2"><i class="fa-solid fa-terminal text-brand" aria-hidden="true"></i> Étape 1 — ajouter les outils de test (à la maison)</h3>
+<div class="border-l-4 border-blue-500 bg-blue-50 p-4 rounded flex gap-3 my-4"><i class="fa-solid fa-circle-info text-blue-500 mt-1" aria-hidden="true"></i><div class="text-sm text-gray-800"><p class="text-gray-700 leading-relaxed mb-3"><strong>Une remarque honnête sur QEMU.</strong> Votre carte est émulée : chaque instruction ARM est traduite par votre PC. Les latences mesurées seront plus élevées et plus irrégulières que sur une vraie carte. Ce qui compte ici, c'est la <strong>comparaison</strong> entre noyau standard et noyau RT, et entre politiques. Répétez chaque mesure 3 fois et gardez les trois résultats.</p></div></div>
+<div class="code-block-wrapper">
+  <button class="copy-btn" aria-label="Copier la commande">Copier</button>
+  <pre><code class="language-bash">cd ~/buildroot
+make menuconfig</code></pre>
+</div>
+<p class="text-gray-700 leading-relaxed mb-3">Allez dans <strong>Target packages</strong> &gt; <strong>Debugging, profiling and benchmark</strong> et cochez <strong>rt-tests</strong>. Sauvegardez, puis :</p>
+<div class="code-block-wrapper">
+  <button class="copy-btn" aria-label="Copier la commande">Copier</button>
+  <pre><code class="language-bash">make</code></pre>
+</div>
+<p class="text-gray-700 leading-relaxed mb-3">Seul le rootfs est reconstruit (environ 5 min). <code class="bg-gray-100 px-1.5 py-0.5 rounded text-sm">rt-tests</code> fournit notamment <code class="bg-gray-100 px-1.5 py-0.5 rounded text-sm">cyclictest</code> et <code class="bg-gray-100 px-1.5 py-0.5 rounded text-sm">hackbench</code>.</p>
+
+</div>
+</section>
+
+<section id="step-10" class="step-panel" data-title="Étape 2 — mesurer le noyau standard">
+<div class="md-card p-6">
+<h3 class="text-xl font-medium mb-3 flex items-center gap-2"><i class="fa-solid fa-terminal text-brand" aria-hidden="true"></i> Étape 2 — mesurer le noyau standard</h3>
+<p class="text-gray-700 leading-relaxed mb-3">Démarrez le système (<code class="bg-gray-100 px-1.5 py-0.5 rounded text-sm">./output/images/start-qemu.sh</code>) et connectez-vous. Vérifiez d'abord le type de noyau :</p>
+<div class="code-block-wrapper">
+  <button class="copy-btn" aria-label="Copier la commande">Copier</button>
+  <pre><code class="language-bash">uname -v
+cat /sys/kernel/realtime 2&gt;/dev/null || echo &quot;pas de noyau RT&quot;</code></pre>
+</div>
+<p class="text-gray-700 leading-relaxed mb-3"><strong>Mesure au repos :</strong></p>
+<div class="code-block-wrapper">
+  <button class="copy-btn" aria-label="Copier la commande">Copier</button>
+  <pre><code class="language-bash">cyclictest -m -p 90 -i 1000 -l 10000 -q</code></pre>
+</div>
+<ul class="list-disc pl-6 space-y-1 text-gray-700 mb-3">
+<li><code class="bg-gray-100 px-1.5 py-0.5 rounded text-sm">-p 90</code> : <code class="bg-gray-100 px-1.5 py-0.5 rounded text-sm">cyclictest</code> tourne en <code class="bg-gray-100 px-1.5 py-0.5 rounded text-sm">SCHED_FIFO</code> priorité 90.</li>
+<li><code class="bg-gray-100 px-1.5 py-0.5 rounded text-sm">-i 1000</code> : il se réveille toutes les 1000 µs (1 ms).</li>
+<li><code class="bg-gray-100 px-1.5 py-0.5 rounded text-sm">-l 10000</code> : 10 000 réveils, soit environ 10 secondes.</li>
+<li><code class="bg-gray-100 px-1.5 py-0.5 rounded text-sm">-m</code> : verrouille sa mémoire en RAM ; <code class="bg-gray-100 px-1.5 py-0.5 rounded text-sm">-q</code> : affiche seulement le résumé.</li>
+</ul>
+<p class="text-gray-700 leading-relaxed mb-3">La sortie ressemble à ceci (vos valeurs seront différentes) :</p>
+<pre><code class="language-none">T: 0 (  123) P:90 I:1000 C:  10000 Min:     45 Act:   80 Avg:   95 Max:    2310</code></pre>
+<p class="text-gray-700 leading-relaxed mb-3">Notez <strong>Min</strong>, <strong>Avg</strong> et <strong>Max</strong> (en microsecondes).</p>
+<p class="text-gray-700 leading-relaxed mb-3"><strong>Mesure sous charge :</strong> dans le même terminal, lancez une charge en arrière-plan, puis refaites la mesure.</p>
+<div class="code-block-wrapper">
+  <button class="copy-btn" aria-label="Copier la commande">Copier</button>
+  <pre><code class="language-bash">while true; do hackbench -g 2 -l 200 &gt; /dev/null 2&gt;&amp;1; done &amp;
+cyclictest -m -p 90 -i 1000 -l 10000 -q
+kill %1</code></pre>
+</div>
+<p class="text-gray-700 leading-relaxed mb-3"><code class="bg-gray-100 px-1.5 py-0.5 rounded text-sm">hackbench</code> crée des dizaines de processus qui s'échangent des messages : il sollicite fortement l'ordonnanceur et le noyau.</p>
+<p class="text-gray-700 leading-relaxed mb-3"><strong>Point de contrôle 1 :</strong> vous avez 6 mesures (3 au repos, 3 sous charge) sur le noyau standard. Quittez avec <code class="bg-gray-100 px-1.5 py-0.5 rounded text-sm">poweroff</code>.</p>
+
+</div>
+</section>
+
+<section id="step-11" class="step-panel" data-title="Étape 3 — compiler un noyau PREEMPT_RT (à la maison)">
+<div class="md-card p-6">
+<h3 class="text-xl font-medium mb-3 flex items-center gap-2"><i class="fa-solid fa-terminal text-brand" aria-hidden="true"></i> Étape 3 — compiler un noyau PREEMPT_RT (à la maison)</h3>
+<p class="text-gray-700 leading-relaxed mb-3">Gardez d'abord une copie du noyau standard :</p>
+<div class="code-block-wrapper">
+  <button class="copy-btn" aria-label="Copier la commande">Copier</button>
+  <pre><code class="language-bash">cp ~/buildroot/output/images/Image ~/Image-standard</code></pre>
+</div>
+<p class="text-gray-700 leading-relaxed mb-3">Créez un « fragment » de configuration du noyau, c'est-à-dire un petit fichier qui ajoute des options à la configuration existante :</p>
+<div class="code-block-wrapper">
+  <button class="copy-btn" aria-label="Copier la commande">Copier</button>
+  <pre><code class="language-bash">cat &gt; ~/buildroot/rt.fragment &lt;&lt; &#39;EOF&#39;
+CONFIG_EXPERT=y
+CONFIG_PREEMPT_RT=y
+EOF</code></pre>
+</div>
+<div class="border-l-4 border-blue-500 bg-blue-50 p-4 rounded flex gap-3 my-4"><i class="fa-solid fa-circle-info text-blue-500 mt-1" aria-hidden="true"></i><div class="text-sm text-gray-800"><p class="text-gray-700 leading-relaxed mb-3">Le fichier est créé à côté de votre overlay, et non dedans : il ne doit pas être copié dans le système.</p></div></div>
+<p class="text-gray-700 leading-relaxed mb-3">Déclarez ce fragment dans Buildroot : <code class="bg-gray-100 px-1.5 py-0.5 rounded text-sm">make menuconfig</code> &gt; <strong>Kernel</strong> &gt; <strong>Additional configuration fragment files</strong>, et tapez <code class="bg-gray-100 px-1.5 py-0.5 rounded text-sm">$(TOPDIR)/rt.fragment</code>. Sauvegardez.</p>
+<p class="text-gray-700 leading-relaxed mb-3">Puis recompilez le noyau depuis zéro :</p>
+<div class="code-block-wrapper">
+  <button class="copy-btn" aria-label="Copier la commande">Copier</button>
+  <pre><code class="language-bash">make linux-dirclean
+make</code></pre>
+</div>
+<p class="text-gray-700 leading-relaxed mb-3">Comptez 15 à 30 minutes selon votre PC.</p>
+<p class="text-gray-700 leading-relaxed mb-3"><strong>Vérifiez que l'option est bien prise :</strong></p>
+<div class="code-block-wrapper">
+  <button class="copy-btn" aria-label="Copier la commande">Copier</button>
+  <pre><code class="language-bash">grep PREEMPT_RT output/build/linux-[0-9]*/.config</code></pre>
+</div>
+<p class="text-gray-700 leading-relaxed mb-3">Vous devez voir <code class="bg-gray-100 px-1.5 py-0.5 rounded text-sm">CONFIG_PREEMPT_RT=y</code>. Si ce n'est pas le cas, voir le dépannage.</p>
+
+</div>
+</section>
+
+<section id="step-12" class="step-panel" data-title="Étape 4 — mesurer le noyau temps réel">
+<div class="md-card p-6">
+<h3 class="text-xl font-medium mb-3 flex items-center gap-2"><i class="fa-solid fa-terminal text-brand" aria-hidden="true"></i> Étape 4 — mesurer le noyau temps réel</h3>
+<p class="text-gray-700 leading-relaxed mb-3">Démarrez le nouveau système et vérifiez :</p>
+<div class="code-block-wrapper">
+  <button class="copy-btn" aria-label="Copier la commande">Copier</button>
+  <pre><code class="language-bash">uname -v
+cat /sys/kernel/realtime</code></pre>
+</div>
+<p class="text-gray-700 leading-relaxed mb-3"><code class="bg-gray-100 px-1.5 py-0.5 rounded text-sm">uname -v</code> doit contenir <code class="bg-gray-100 px-1.5 py-0.5 rounded text-sm">PREEMPT_RT</code> et le fichier <code class="bg-gray-100 px-1.5 py-0.5 rounded text-sm">/sys/kernel/realtime</code> doit contenir <code class="bg-gray-100 px-1.5 py-0.5 rounded text-sm">1</code>.</p>
+<p class="text-gray-700 leading-relaxed mb-3">Observez les interruptions devenues des threads (il y en a quelques-unes sur un noyau standard, beaucoup plus sur un noyau RT) :</p>
+<div class="code-block-wrapper">
+  <button class="copy-btn" aria-label="Copier la commande">Copier</button>
+  <pre><code class="language-bash">ps | grep &quot;irq/&quot;</code></pre>
+</div>
+<p class="text-gray-700 leading-relaxed mb-3">Refaites exactement les mesures de l'étape 2 : 3 au repos, 3 sous charge.</p>
+<p class="text-gray-700 leading-relaxed mb-3"><strong>Point de contrôle 2 :</strong> votre tableau comparatif est rempli.</p>
+<div class="overflow-x-auto my-4"><table class="w-full text-sm text-left border border-gray-200">
+<thead class="bg-gray-100 text-gray-700">
+<tr class="header">
+<th scope="col" class="px-3 py-2">Noyau</th>
+<th scope="col" class="px-3 py-2">Situation</th>
+<th scope="col" class="px-3 py-2">Min (µs)</th>
+<th scope="col" class="px-3 py-2">Avg (µs)</th>
+<th scope="col" class="px-3 py-2">Max (µs)</th>
+</tr>
+</thead>
+<tbody class="text-gray-700">
+<tr class="odd">
+<td class="px-3 py-2 align-top">Standard</td>
+<td class="px-3 py-2 align-top">Repos</td>
+<td class="px-3 py-2 align-top"></td>
+<td class="px-3 py-2 align-top"></td>
+<td class="px-3 py-2 align-top"></td>
+</tr>
+<tr class="even">
+<td class="px-3 py-2 align-top">Standard</td>
+<td class="px-3 py-2 align-top">Charge</td>
+<td class="px-3 py-2 align-top"></td>
+<td class="px-3 py-2 align-top"></td>
+<td class="px-3 py-2 align-top"></td>
+</tr>
+<tr class="odd">
+<td class="px-3 py-2 align-top">PREEMPT_RT</td>
+<td class="px-3 py-2 align-top">Repos</td>
+<td class="px-3 py-2 align-top"></td>
+<td class="px-3 py-2 align-top"></td>
+<td class="px-3 py-2 align-top"></td>
+</tr>
+<tr class="even">
+<td class="px-3 py-2 align-top">PREEMPT_RT</td>
+<td class="px-3 py-2 align-top">Charge</td>
+<td class="px-3 py-2 align-top"></td>
+<td class="px-3 py-2 align-top"></td>
+<td class="px-3 py-2 align-top"></td>
+</tr>
+</tbody>
+</table></div>
+<p class="text-gray-700 leading-relaxed mb-3">(Indiquez la moyenne de vos 3 essais, et gardez les valeurs brutes en annexe.)</p>
+
+</div>
+</section>
+
+<section id="step-13" class="step-panel" data-title="Étape 5 — écrire une tâche périodique">
+<div class="md-card p-6">
+<h3 class="text-xl font-medium mb-3 flex items-center gap-2"><i class="fa-solid fa-terminal text-brand" aria-hidden="true"></i> Étape 5 — écrire une tâche périodique</h3>
+<p class="text-gray-700 leading-relaxed mb-3">Téléchargez <a class="text-brand underline" href="fichiers/periodique.c" download>periodique.c</a> et placez-le dans <code class="bg-gray-100 px-1.5 py-0.5 rounded text-sm">~/buildroot/</code>. Lisez-le : il crée un thread qui se réveille à intervalle régulier et mesure son propre retard, exactement comme <code class="bg-gray-100 px-1.5 py-0.5 rounded text-sm">cyclictest</code>.</p>
+<p class="text-gray-700 leading-relaxed mb-3">Repérez dans le code :</p>
+<ul class="list-disc pl-6 space-y-1 text-gray-700 mb-3">
+<li>l'appel qui choisit la politique d'ordonnancement du thread ;</li>
+<li>pourquoi <code class="bg-gray-100 px-1.5 py-0.5 rounded text-sm">clock_nanosleep</code> reçoit une date <strong>absolue</strong> (<code class="bg-gray-100 px-1.5 py-0.5 rounded text-sm">TIMER_ABSTIME</code>) ;</li>
+<li>le rôle de <code class="bg-gray-100 px-1.5 py-0.5 rounded text-sm">mlockall</code>.</li>
+</ul>
+<p class="text-gray-700 leading-relaxed mb-3">Compilez-le <strong>en croisé</strong> avec la chaîne de Buildroot, directement dans votre overlay :</p>
+<div class="code-block-wrapper">
+  <button class="copy-btn" aria-label="Copier la commande">Copier</button>
+  <pre><code class="language-bash">cd ~/buildroot
+mkdir -p overlay-iam/usr/bin
+./output/host/bin/aarch64-linux-gcc -O2 -Wall -pthread \
+    -o overlay-iam/usr/bin/periodique periodique.c
+file overlay-iam/usr/bin/periodique
+make</code></pre>
+</div>
+<p class="text-gray-700 leading-relaxed mb-3"><code class="bg-gray-100 px-1.5 py-0.5 rounded text-sm">file</code> doit indiquer <code class="bg-gray-100 px-1.5 py-0.5 rounded text-sm">ARM aarch64</code>. Le <code class="bg-gray-100 px-1.5 py-0.5 rounded text-sm">make</code> final recopie l'overlay dans l'image (rapide).</p>
+
+</div>
+</section>
+
+<section id="step-14" class="step-panel" data-title="Étape 6 — comparer les politiques">
+<div class="md-card p-6">
+<h3 class="text-xl font-medium mb-3 flex items-center gap-2"><i class="fa-solid fa-terminal text-brand" aria-hidden="true"></i> Étape 6 — comparer les politiques</h3>
+<p class="text-gray-700 leading-relaxed mb-3">Démarrez le système (noyau RT). Lancez la charge, puis la tâche en politique normale et en politique temps réel :</p>
+<div class="code-block-wrapper">
+  <button class="copy-btn" aria-label="Copier la commande">Copier</button>
+  <pre><code class="language-bash">while true; do hackbench -g 2 -l 200 &gt; /dev/null 2&gt;&amp;1; done &amp;
+periodique other 0 1000 5000
+periodique fifo 80 1000 5000
+kill %1</code></pre>
+</div>
+<p class="text-gray-700 leading-relaxed mb-3">Ensuite, observez l'effet d'une tâche temps réel qui ne rend jamais la main :</p>
+<div class="code-block-wrapper">
+  <button class="copy-btn" aria-label="Copier la commande">Copier</button>
+  <pre><code class="language-bash">chrt -f 50 sh -c &#39;while true; do :; done&#39; &amp;
+periodique other 0 1000 2000
+periodique fifo 80 1000 2000
+kill %1</code></pre>
+</div>
+<p class="text-gray-700 leading-relaxed mb-3"><strong>Point de contrôle 3 :</strong> vous avez 4 résultats de <code class="bg-gray-100 px-1.5 py-0.5 rounded text-sm">periodique</code>. Notez que le système reste utilisable malgré la boucle infinie en priorité 50 : c'est la réserve de 5 % pour les tâches normales (A.2).</p>
+
+</div>
+</section>
+
+<section id="step-15" class="step-panel" data-title="Dépannage">
+<div class="md-card p-6">
+<h3 class="text-xl font-medium mb-3 flex items-center gap-2"><i class="fa-solid fa-wrench text-brand" aria-hidden="true"></i> Dépannage</h3>
+<div class="overflow-x-auto my-4"><table class="w-full text-sm text-left border border-gray-200">
+<thead class="bg-gray-100 text-gray-700">
+<tr class="header">
+<th scope="col" class="px-3 py-2">Problème</th>
+<th scope="col" class="px-3 py-2">Solution</th>
+</tr>
+</thead>
+<tbody class="text-gray-700">
+<tr class="odd">
+<td class="px-3 py-2 align-top"><code class="bg-gray-100 px-1.5 py-0.5 rounded text-sm">cyclictest: not found</code></td>
+<td class="px-3 py-2 align-top">rt-tests n'est pas coché, ou <code class="bg-gray-100 px-1.5 py-0.5 rounded text-sm">make</code> n'a pas été relancé après <code class="bg-gray-100 px-1.5 py-0.5 rounded text-sm">menuconfig</code></td>
+</tr>
+<tr class="even">
+<td class="px-3 py-2 align-top"><code class="bg-gray-100 px-1.5 py-0.5 rounded text-sm">grep PREEMPT_RT</code> ne trouve rien</td>
+<td class="px-3 py-2 align-top">Vérifiez le chemin du fragment dans <code class="bg-gray-100 px-1.5 py-0.5 rounded text-sm">menuconfig</code> (<code class="bg-gray-100 px-1.5 py-0.5 rounded text-sm">$(TOPDIR)/rt.fragment</code>), puis refaites <code class="bg-gray-100 px-1.5 py-0.5 rounded text-sm">make linux-dirclean</code> et <code class="bg-gray-100 px-1.5 py-0.5 rounded text-sm">make</code></td>
+</tr>
+<tr class="odd">
+<td class="px-3 py-2 align-top"><code class="bg-gray-100 px-1.5 py-0.5 rounded text-sm">pthread_create : Operation not permitted</code></td>
+<td class="px-3 py-2 align-top">Il faut être <code class="bg-gray-100 px-1.5 py-0.5 rounded text-sm">root</code> pour la politique <code class="bg-gray-100 px-1.5 py-0.5 rounded text-sm">fifo</code></td>
+</tr>
+<tr class="even">
+<td class="px-3 py-2 align-top"><code class="bg-gray-100 px-1.5 py-0.5 rounded text-sm">aarch64-linux-gcc: No such file</code></td>
+<td class="px-3 py-2 align-top">Vous n'êtes pas dans <code class="bg-gray-100 px-1.5 py-0.5 rounded text-sm">~/buildroot</code>, ou la compilation du codelab 1 n'est pas complète</td>
+</tr>
+<tr class="odd">
+<td class="px-3 py-2 align-top">Le système ne répond plus</td>
+<td class="px-3 py-2 align-top">Une tâche FIFO occupe le processeur : attendez quelques secondes, puis <code class="bg-gray-100 px-1.5 py-0.5 rounded text-sm">kill %1</code>. Au pire : <code class="bg-gray-100 px-1.5 py-0.5 rounded text-sm">Ctrl+A</code> puis <code class="bg-gray-100 px-1.5 py-0.5 rounded text-sm">X</code></td>
+</tr>
+<tr class="even">
+<td class="px-3 py-2 align-top">Valeurs Max très élevées (plusieurs ms)</td>
+<td class="px-3 py-2 align-top">Normal sous émulation. Fermez les autres programmes du PC et répétez la mesure</td>
+</tr>
+</tbody>
+</table></div>
+
+</div>
+</section>
+
+<section id="step-16" class="step-panel" data-title="Livrable">
+<div class="md-card p-6">
+<h3 class="text-xl font-medium mb-3 flex items-center gap-2"><i class="fa-solid fa-box-archive text-brand" aria-hidden="true"></i> Rendu (jeudi 21/01, 23h59)</h3>
+<p class="text-gray-700 leading-relaxed mb-3">Un fichier PDF nommé <code class="bg-gray-100 px-1.5 py-0.5 rounded text-sm">CL2_&lt;Nom&gt;_&lt;Prénom&gt;.pdf</code>, contenant :</p>
+<ol type="1">
+<li>Les réponses au quiz de la partie A, avec le calcul de la question 6.</li>
+<li>La sortie de <code class="bg-gray-100 px-1.5 py-0.5 rounded text-sm">uname -v</code> sur les deux noyaux, et celle de <code class="bg-gray-100 px-1.5 py-0.5 rounded text-sm">ps | grep "irq/"</code> sur le noyau RT.</li>
+<li>Le tableau comparatif de l'étape 4, avec les valeurs brutes en annexe.</li>
+<li>Les réponses aux trois questions de l'étape 5 sur <code class="bg-gray-100 px-1.5 py-0.5 rounded text-sm">periodique.c</code>.</li>
+<li>Les 4 résultats de l'étape 6.</li>
+<li><strong>Analyse (15 lignes maximum) :</strong>
+<ul class="list-disc pl-6 space-y-1 text-gray-700 mb-3">
+<li>Le noyau RT a-t-il réduit la latence maximale sous charge ? A-t-il amélioré la moyenne ?</li>
+<li>Pourquoi <code class="bg-gray-100 px-1.5 py-0.5 rounded text-sm">periodique other</code> souffre-t-il plus de la charge que <code class="bg-gray-100 px-1.5 py-0.5 rounded text-sm">periodique fifo</code> ?</li>
+<li>Une application mobile de lecture audio doit remplir un tampon toutes les 10 ms. Quelle politique choisiriez-vous pour son thread audio, et quel risque cela présente-t-il pour le reste du système ?</li>
+</ul></li>
+</ol>
+<h2 id="barème-20">Barème (/20)</h2>
+<div class="overflow-x-auto my-4"><table class="w-full text-sm text-left border border-gray-200">
+<thead class="bg-gray-100 text-gray-700">
+<tr class="header">
+<th scope="col" class="px-3 py-2">Critère</th>
+<th scope="col" class="px-3 py-2">Points</th>
+</tr>
+</thead>
+<tbody class="text-gray-700">
+<tr class="odd">
+<td class="px-3 py-2 align-top">Quiz (8 questions)</td>
+<td class="px-3 py-2 align-top">6</td>
+</tr>
+<tr class="even">
+<td class="px-3 py-2 align-top">Noyau PREEMPT_RT compilé et vérifié (<code class="bg-gray-100 px-1.5 py-0.5 rounded text-sm">uname -v</code>, <code class="bg-gray-100 px-1.5 py-0.5 rounded text-sm">/sys/kernel/realtime</code>, threads <code class="bg-gray-100 px-1.5 py-0.5 rounded text-sm">irq/</code>)</td>
+<td class="px-3 py-2 align-top">4</td>
+</tr>
+<tr class="odd">
+<td class="px-3 py-2 align-top">Tableau de mesures complet, valeurs brutes jointes</td>
+<td class="px-3 py-2 align-top">3</td>
+</tr>
+<tr class="even">
+<td class="px-3 py-2 align-top">Questions sur <code class="bg-gray-100 px-1.5 py-0.5 rounded text-sm">periodique.c</code></td>
+<td class="px-3 py-2 align-top">2</td>
+</tr>
+<tr class="odd">
+<td class="px-3 py-2 align-top">Comparaison des politiques (étape 6)</td>
+<td class="px-3 py-2 align-top">2</td>
+</tr>
+<tr class="even">
+<td class="px-3 py-2 align-top">Analyse</td>
+<td class="px-3 py-2 align-top">3</td>
+</tr>
+</tbody>
+</table></div>
+
+</div>
+</section>
+
+<section id="step-17" class="step-panel" data-title="Défi (bonus)">
+<div class="md-card p-6">
+<h3 class="text-xl font-medium mb-3 flex items-center gap-2"><i class="fa-solid fa-trophy text-brand" aria-hidden="true"></i> Bonus (+2, facultatif)</h3>
+<p class="text-gray-700 leading-relaxed mb-3">Ajoutez à <code class="bg-gray-100 px-1.5 py-0.5 rounded text-sm">periodique.c</code> une option <code class="bg-gray-100 px-1.5 py-0.5 rounded text-sm">deadline</code> qui utilise <code class="bg-gray-100 px-1.5 py-0.5 rounded text-sm">SCHED_DEADLINE</code> (appel système <code class="bg-gray-100 px-1.5 py-0.5 rounded text-sm">sched_setattr</code>, avec runtime 200 µs, deadline et période 1000 µs). Comparez avec <code class="bg-gray-100 px-1.5 py-0.5 rounded text-sm">fifo</code> sous charge.</p>
+
+</div>
+</section>
+</div>
+    </main>
+  </div>
+</div>
+
+<!-- Prism core + autoloader (pinned 1.29.0) -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-core.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/plugins/autoloader/prism-autoloader.min.js"></script>
+<script>
+  Prism.plugins.autoloader.languages_path = 'https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/';
+</script>
+
+<!-- Navigation JavaScript - do not modify when authoring a session -->
+<script>
+(function () {
+  'use strict';
+
+  var panels = Array.prototype.slice.call(document.querySelectorAll('.step-panel'));
+  var stepIds = panels.map(function (p) { return p.id; });
+  var sidebarLinks = Array.prototype.slice.call(document.querySelectorAll('.step-link'));
+  var titleEl = document.getElementById('current-step-title');
+  var prevBtn = document.getElementById('prev-step');
+  var nextBtn = document.getElementById('next-step');
+  var progressBar = document.getElementById('progress-bar');
+  var sidebar = document.getElementById('sidebar');
+  var sidebarOverlay = document.getElementById('sidebar-overlay');
+  var sidebarToggle = document.getElementById('sidebar-toggle');
+
+  var storageKey = 'codelab-progress:' + window.location.pathname;
+
+  function loadCompleted() {
+    try {
+      var raw = window.localStorage.getItem(storageKey);
+      return raw ? JSON.parse(raw) : [];
+    } catch (e) {
+      return [];
+    }
+  }
+
+  function saveCompleted(list) {
+    try {
+      window.localStorage.setItem(storageKey, JSON.stringify(list));
+    } catch (e) {
+      /* localStorage unavailable: navigation still works without persistence */
+    }
+  }
+
+  var completed = loadCompleted();
+
+  function indexOfStep(id) {
+    var idx = stepIds.indexOf(id);
+    return idx === -1 ? 0 : idx;
+  }
+
+  function markCompleted(idx) {
+    var id = stepIds[idx];
+    if (completed.indexOf(id) === -1) {
+      completed.push(id);
+      saveCompleted(completed);
+    }
+  }
+
+  function updateSidebarState(activeId) {
+    sidebarLinks.forEach(function (link) {
+      var id = link.getAttribute('data-step');
+      link.classList.toggle('is-active', id === activeId);
+      link.classList.toggle('is-completed', completed.indexOf(id) !== -1 && id !== activeId);
+    });
+  }
+
+  function closeMobileSidebar() {
+    if (sidebar) sidebar.classList.remove('is-open');
+    if (sidebarOverlay) sidebarOverlay.classList.remove('is-open');
+  }
+
+  function showStep(idx, options) {
+    options = options || {};
+    if (idx < 0) idx = 0;
+    if (idx > panels.length - 1) idx = panels.length - 1;
+
+    var id = stepIds[idx];
+
+    panels.forEach(function (panel, i) {
+      panel.classList.toggle('is-active', i === idx);
+    });
+
+    if (titleEl) {
+      titleEl.textContent = panels[idx].getAttribute('data-title') || panels[idx].id;
+    }
+
+    if (prevBtn) prevBtn.disabled = idx === 0;
+    if (nextBtn) nextBtn.disabled = idx === panels.length - 1;
+
+    if (progressBar) {
+      var pct = ((idx + 1) / panels.length) * 100;
+      progressBar.style.width = pct + '%';
+    }
+
+    if (idx > 0) {
+      for (var i = 0; i < idx; i++) {
+        markCompleted(i);
+      }
+    }
+
+    updateSidebarState(id);
+
+    if (!options.skipHash) {
+      if (history.replaceState) {
+        history.replaceState(null, '', '#' + id);
+      } else {
+        window.location.hash = id;
+      }
+    }
+
+    document.getElementById('content').scrollTop = 0;
+    closeMobileSidebar();
+  }
+
+  function currentIndex() {
+    var hash = window.location.hash.replace('#', '');
+    return indexOfStep(hash);
+  }
+
+  // Sidebar links: native anchor navigation updates location.hash, which
+  // fires 'hashchange'; we just react to that in one place.
+  window.addEventListener('hashchange', function () {
+    showStep(currentIndex(), { skipHash: true });
+  });
+
+  if (prevBtn) {
+    prevBtn.addEventListener('click', function () {
+      showStep(currentIndex() - 1);
+    });
+  }
+
+  if (nextBtn) {
+    nextBtn.addEventListener('click', function () {
+      showStep(currentIndex() + 1);
+    });
+  }
+
+  document.addEventListener('keydown', function (e) {
+    var tag = (e.target && e.target.tagName) || '';
+    if (tag === 'INPUT' || tag === 'TEXTAREA') return;
+
+    if (e.key === 'ArrowLeft') {
+      showStep(currentIndex() - 1);
+    } else if (e.key === 'ArrowRight') {
+      showStep(currentIndex() + 1);
+    }
+  });
+
+  if (sidebarToggle) {
+    sidebarToggle.addEventListener('click', function () {
+      sidebar.classList.add('is-open');
+      sidebarOverlay.classList.add('is-open');
+    });
+  }
+  if (sidebarOverlay) {
+    sidebarOverlay.addEventListener('click', closeMobileSidebar);
+  }
+
+  // Copy-to-clipboard for every code block.
+  Array.prototype.slice.call(document.querySelectorAll('.copy-btn')).forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var wrapper = btn.closest('.code-block-wrapper');
+      var codeEl = wrapper ? wrapper.querySelector('code') : null;
+      if (!codeEl) return;
+
+      var text = codeEl.textContent;
+      var done = function () {
+        var original = btn.textContent;
+        btn.textContent = 'Copié';
+        btn.classList.add('copied');
+        setTimeout(function () {
+          btn.textContent = original;
+          btn.classList.remove('copied');
+        }, 2000);
+      };
+
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(done).catch(function () {
+          fallbackCopy(text);
+          done();
+        });
+      } else {
+        fallbackCopy(text);
+        done();
+      }
+    });
+  });
+
+  function fallbackCopy(text) {
+    var ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.focus();
+    ta.select();
+    try { document.execCommand('copy'); } catch (e) { /* ignore */ }
+    document.body.removeChild(ta);
+  }
+
+  // Initial render.
+  showStep(currentIndex(), { skipHash: true });
+  if (window.location.hash) {
+    // Normalize the hash (e.g. redirect #foo -> #step-1 if invalid).
+    history.replaceState(null, '', '#' + stepIds[currentIndex()]);
+  }
+
+  if (window.Prism) {
+    Prism.highlightAll();
+  }
+})();
+</script>
+
+<!-- Quiz reset buttons - do not modify when authoring a session.
+     Runs before the quiz script, which binds the actual reset to [data-quiz-reset]. -->
+<script>
+(function () {
+  'use strict';
+
+  if (!document.querySelector('.quiz-question')) return;
+
+  var IDLE = 'Réinitialiser les quiz';
+  var ARMED = 'Cliquez encore pour effacer les réponses';
+
+  Array.prototype.slice.call(document.querySelectorAll('[data-quiz-score]')).forEach(function (score) {
+    var line = score.parentElement;
+    if (!line || !line.parentElement) return;
+
+    var row = document.createElement('div');
+    row.className = 'quiz-score-row';
+    line.parentElement.insertBefore(row, line);
+    row.appendChild(line);
+
+    var btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'quiz-reset-btn';
+    btn.setAttribute('data-quiz-reset', '');
+    btn.innerHTML = '<i class="fa-solid fa-rotate-left" aria-hidden="true"></i> <span aria-live="polite">' + IDLE + '</span>';
+    row.appendChild(btn);
+
+    var label = btn.querySelector('span');
+    var timer = null;
+
+    function disarm() {
+      window.clearTimeout(timer);
+      btn.removeAttribute('data-armed');
+      label.textContent = IDLE;
+    }
+
+    // First click arms the button; the second click reaches the quiz script, which resets.
+    btn.addEventListener('click', function (event) {
+      if (btn.getAttribute('data-armed') === 'true') return;
+      event.stopImmediatePropagation();
+      btn.setAttribute('data-armed', 'true');
+      label.textContent = ARMED;
+      timer = window.setTimeout(disarm, 5000);
+    });
+    btn.addEventListener('blur', disarm);
+  });
+})();
+</script>
+
+<!-- Quiz JavaScript - do not modify when authoring a session -->
+<script>
+(function () {
+  'use strict';
+
+  var questions = Array.prototype.slice.call(document.querySelectorAll('.quiz-question'));
+  if (!questions.length) return;
+
+  var storageKey = 'codelab-quiz:' + window.location.pathname;
+
+  function loadState() {
+    try {
+      var raw = window.localStorage.getItem(storageKey);
+      return raw ? JSON.parse(raw) : {};
+    } catch (e) {
+      return {};
+    }
+  }
+
+  function saveState(state) {
+    try {
+      window.localStorage.setItem(storageKey, JSON.stringify(state));
+    } catch (e) {
+      /* localStorage unavailable: the quiz still works without persistence */
+    }
+  }
+
+  var state = loadState();
+
+  function updateScores() {
+    var firstTry = 0;
+    questions.forEach(function (question) {
+      var entry = state[question.id];
+      if (entry && entry.done && entry.tries === 1) firstTry++;
+    });
+    Array.prototype.slice.call(document.querySelectorAll('[data-quiz-score]')).forEach(function (el) {
+      el.textContent = firstTry + ' / ' + questions.length;
+    });
+  }
+
+  questions.forEach(function (question) {
+    var options = Array.prototype.slice.call(question.querySelectorAll('.quiz-option'));
+    var feedback = question.querySelector('.quiz-feedback');
+    var explain = question.querySelector('.quiz-explain');
+    var answer = question.getAttribute('data-answer');
+
+    function showFeedback(text) {
+      if (!feedback) return;
+      feedback.textContent = text;
+      feedback.hidden = false;
+    }
+
+    function finish() {
+      options.forEach(function (option) {
+        option.disabled = true;
+        if (option.getAttribute('data-option') === answer) {
+          option.classList.add('is-correct');
+        }
+      });
+      if (explain) explain.hidden = false;
+    }
+
+    if (state[question.id] && state[question.id].done) {
+      finish();
+      showFeedback('Bonne réponse.');
+    }
+
+    options.forEach(function (option) {
+      option.addEventListener('click', function () {
+        var entry = state[question.id] || { tries: 0, done: false };
+        if (entry.done) return;
+
+        entry.tries += 1;
+
+        if (option.getAttribute('data-option') === answer) {
+          entry.done = true;
+          showFeedback(entry.tries === 1 ? 'Bonne réponse du premier coup.' : 'Bonne réponse.');
+          finish();
+        } else {
+          option.classList.add('is-wrong');
+          option.disabled = true;
+          showFeedback('Pas encore. Relisez la question et réessayez.');
+        }
+
+        state[question.id] = entry;
+        saveState(state);
+        updateScores();
+      });
+    });
+  });
+
+  Array.prototype.slice.call(document.querySelectorAll('[data-quiz-reset]')).forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      state = {};
+      saveState(state);
+      window.location.reload();
+    });
+  });
+
+  updateScores();
+})();
+</script>
+
+<!-- Theme JavaScript - do not modify when authoring a session -->
+<script>
+(function () {
+  'use strict';
+
+  var btn = document.getElementById('theme-toggle');
+  if (!btn) return;
+
+  var root = document.documentElement;
+  var order = ['auto', 'light', 'dark'];
+  var labels = { auto: 'automatique', light: 'clair', dark: 'sombre' };
+  var icons = { auto: 'fa-circle-half-stroke', light: 'fa-sun', dark: 'fa-moon' };
+
+  function current() {
+    var theme = root.getAttribute('data-theme');
+    return theme === 'light' || theme === 'dark' ? theme : 'auto';
+  }
+
+  function apply(theme) {
+    if (theme === 'auto') {
+      root.removeAttribute('data-theme');
+    } else {
+      root.setAttribute('data-theme', theme);
+    }
+    try {
+      if (theme === 'auto') {
+        localStorage.removeItem('codelab-theme');
+      } else {
+        localStorage.setItem('codelab-theme', theme);
+      }
+    } catch (e) {
+      /* storage unavailable: the choice lasts until the page is reloaded */
+    }
+    var next = order[(order.indexOf(theme) + 1) % order.length];
+    btn.querySelector('i').className = 'fa-solid ' + icons[theme];
+    btn.setAttribute('aria-label', 'Thème ' + labels[theme] + '. Passer au thème ' + labels[next]);
+    btn.title = 'Thème : ' + labels[theme];
+  }
+
+  btn.addEventListener('click', function () {
+    apply(order[(order.indexOf(current()) + 1) % order.length]);
+  });
+
+  apply(current());
+})();
+</script>
+
+<!-- Sidebar JavaScript - do not modify when authoring a session -->
+<script>
+(function () {
+  'use strict';
+
+  var btn = document.getElementById('sidebar-collapse');
+  if (!btn) return;
+
+  var root = document.documentElement;
+
+  function apply(collapsed) {
+    root.classList.toggle('sidebar-collapsed', collapsed);
+    var label = collapsed ? 'Afficher le menu des étapes' : 'Masquer le menu des étapes';
+    btn.setAttribute('aria-expanded', collapsed ? 'false' : 'true');
+    btn.setAttribute('aria-label', label);
+    btn.title = label;
+  }
+
+  btn.addEventListener('click', function () {
+    var collapsed = !root.classList.contains('sidebar-collapsed');
+    apply(collapsed);
+    try {
+      if (collapsed) {
+        localStorage.setItem('codelab-sidebar', 'collapsed');
+      } else {
+        localStorage.removeItem('codelab-sidebar');
+      }
+    } catch (e) {
+      /* storage unavailable: the choice lasts until the page is reloaded */
+    }
+  });
+
+  apply(root.classList.contains('sidebar-collapsed'));
+})();
+</script>
+
+</body>
+</html>

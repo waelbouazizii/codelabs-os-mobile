@@ -1,0 +1,1737 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="icon" href="data:,">
+<title>Session 01 - Architecture d&#x27;un OS mobile, premier système embarqué - IAM1 Systèmes d'exploitation mobiles</title>
+
+<!-- Tailwind Play CDN -->
+<script src="https://cdn.tailwindcss.com"></script>
+
+<!-- Google Fonts: Roboto -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
+
+<!-- Font Awesome 6.4.0 (pinned) -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+<!-- Prism 1.29.0 (pinned): core theme, language components load on demand via autoloader -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism-tomorrow.min.css">
+
+<script>
+  tailwind.config = {
+    theme: {
+      extend: {
+        fontFamily: {
+          sans: ['Roboto', 'sans-serif'],
+        },
+        colors: {
+          white: 'rgb(var(--c-white) / <alpha-value>)',
+          sidebar: {
+            DEFAULT: 'rgb(var(--c-sidebar) / <alpha-value>)',
+            hover: 'rgb(var(--c-sidebar-hover) / <alpha-value>)',
+          },
+          brand: {
+            DEFAULT: 'rgb(var(--c-brand) / <alpha-value>)',
+            dark: 'rgb(var(--c-brand-dark) / <alpha-value>)',
+          },
+          gray: {
+            50: 'rgb(var(--gray-50) / <alpha-value>)',
+            100: 'rgb(var(--gray-100) / <alpha-value>)',
+            200: 'rgb(var(--gray-200) / <alpha-value>)',
+            300: 'rgb(var(--gray-300) / <alpha-value>)',
+            400: 'rgb(var(--gray-400) / <alpha-value>)',
+            500: 'rgb(var(--gray-500) / <alpha-value>)',
+            600: 'rgb(var(--gray-600) / <alpha-value>)',
+            700: 'rgb(var(--gray-700) / <alpha-value>)',
+            800: 'rgb(var(--gray-800) / <alpha-value>)',
+            900: 'rgb(var(--gray-900) / <alpha-value>)',
+          },
+          blue: {
+            50: 'rgb(var(--blue-50) / <alpha-value>)',
+            100: 'rgb(var(--blue-100) / <alpha-value>)',
+            200: 'rgb(var(--blue-200) / <alpha-value>)',
+            300: 'rgb(var(--blue-300) / <alpha-value>)',
+            400: 'rgb(var(--blue-400) / <alpha-value>)',
+            500: 'rgb(var(--blue-500) / <alpha-value>)',
+            600: 'rgb(var(--blue-600) / <alpha-value>)',
+            700: 'rgb(var(--blue-700) / <alpha-value>)',
+            800: 'rgb(var(--blue-800) / <alpha-value>)',
+            900: 'rgb(var(--blue-900) / <alpha-value>)',
+          },
+          indigo: {
+            50: 'rgb(var(--indigo-50) / <alpha-value>)',
+            100: 'rgb(var(--indigo-100) / <alpha-value>)',
+            200: 'rgb(var(--indigo-200) / <alpha-value>)',
+            300: 'rgb(var(--indigo-300) / <alpha-value>)',
+            400: 'rgb(var(--indigo-400) / <alpha-value>)',
+            500: 'rgb(var(--indigo-500) / <alpha-value>)',
+            600: 'rgb(var(--indigo-600) / <alpha-value>)',
+            700: 'rgb(var(--indigo-700) / <alpha-value>)',
+            800: 'rgb(var(--indigo-800) / <alpha-value>)',
+            900: 'rgb(var(--indigo-900) / <alpha-value>)',
+          },
+          rose: {
+            50: 'rgb(var(--rose-50) / <alpha-value>)',
+            100: 'rgb(var(--rose-100) / <alpha-value>)',
+            200: 'rgb(var(--rose-200) / <alpha-value>)',
+            300: 'rgb(var(--rose-300) / <alpha-value>)',
+            400: 'rgb(var(--rose-400) / <alpha-value>)',
+            500: 'rgb(var(--rose-500) / <alpha-value>)',
+            600: 'rgb(var(--rose-600) / <alpha-value>)',
+            700: 'rgb(var(--rose-700) / <alpha-value>)',
+            800: 'rgb(var(--rose-800) / <alpha-value>)',
+            900: 'rgb(var(--rose-900) / <alpha-value>)',
+          },
+          red: {
+            50: 'rgb(var(--red-50) / <alpha-value>)',
+            100: 'rgb(var(--red-100) / <alpha-value>)',
+            200: 'rgb(var(--red-200) / <alpha-value>)',
+            300: 'rgb(var(--red-300) / <alpha-value>)',
+            400: 'rgb(var(--red-400) / <alpha-value>)',
+            500: 'rgb(var(--red-500) / <alpha-value>)',
+            600: 'rgb(var(--red-600) / <alpha-value>)',
+            700: 'rgb(var(--red-700) / <alpha-value>)',
+            800: 'rgb(var(--red-800) / <alpha-value>)',
+            900: 'rgb(var(--red-900) / <alpha-value>)',
+          },
+          amber: {
+            50: 'rgb(var(--amber-50) / <alpha-value>)',
+            100: 'rgb(var(--amber-100) / <alpha-value>)',
+            200: 'rgb(var(--amber-200) / <alpha-value>)',
+            300: 'rgb(var(--amber-300) / <alpha-value>)',
+            400: 'rgb(var(--amber-400) / <alpha-value>)',
+            500: 'rgb(var(--amber-500) / <alpha-value>)',
+            600: 'rgb(var(--amber-600) / <alpha-value>)',
+            700: 'rgb(var(--amber-700) / <alpha-value>)',
+            800: 'rgb(var(--amber-800) / <alpha-value>)',
+            900: 'rgb(var(--amber-900) / <alpha-value>)',
+          },
+          green: {
+            50: 'rgb(var(--green-50) / <alpha-value>)',
+            100: 'rgb(var(--green-100) / <alpha-value>)',
+            200: 'rgb(var(--green-200) / <alpha-value>)',
+            300: 'rgb(var(--green-300) / <alpha-value>)',
+            400: 'rgb(var(--green-400) / <alpha-value>)',
+            500: 'rgb(var(--green-500) / <alpha-value>)',
+            600: 'rgb(var(--green-600) / <alpha-value>)',
+            700: 'rgb(var(--green-700) / <alpha-value>)',
+            800: 'rgb(var(--green-800) / <alpha-value>)',
+            900: 'rgb(var(--green-900) / <alpha-value>)',
+          },
+        },
+      },
+    },
+  };
+</script>
+
+<meta name="color-scheme" content="light dark">
+<!-- Sidebar: a collapsed menu (desktop only) is restored before the first paint -->
+<script>
+  (function () {
+    try {
+      if (localStorage.getItem('codelab-sidebar') === 'collapsed') {
+        document.documentElement.classList.add('sidebar-collapsed');
+      }
+    } catch (e) { /* storage unavailable: the menu stays open */ }
+  })();
+</script>
+<!-- Theme: a saved choice is applied before the first paint; otherwise the system theme is used -->
+<script>
+  (function () {
+    var theme = null;
+    try { theme = localStorage.getItem('codelab-theme'); } catch (e) { /* storage unavailable: follow the system */ }
+    if (theme === 'light' || theme === 'dark') {
+      document.documentElement.setAttribute('data-theme', theme);
+    }
+  })();
+</script>
+
+
+<style>
+  /* Theme tokens: light by default, dark when the system asks for it or the
+     theme button forces it. Values are "R G B" so Tailwind can add opacity. */
+  :root {
+    color-scheme: light;
+    --c-white: 255 255 255;
+    --c-ink: 31 36 48;
+    --c-brand: 7 112 147;
+    --c-brand-dark: 5 92 120;
+    --c-sidebar: 32 35 42;
+    --c-sidebar-hover: 44 49 60;
+    --gray-50: 249 250 251;
+    --gray-100: 243 244 246;
+    --gray-200: 229 231 235;
+    --gray-300: 209 213 219;
+    --gray-400: 156 163 175;
+    --gray-500: 107 114 128;
+    --gray-600: 75 85 99;
+    --gray-700: 55 65 81;
+    --gray-800: 31 41 55;
+    --gray-900: 17 24 39;
+    --blue-50: 239 246 255;
+    --blue-100: 219 234 254;
+    --blue-200: 191 219 254;
+    --blue-300: 147 197 253;
+    --blue-400: 96 165 250;
+    --blue-500: 59 130 246;
+    --blue-600: 37 99 235;
+    --blue-700: 29 78 216;
+    --blue-800: 30 64 175;
+    --blue-900: 30 58 138;
+    --indigo-50: 238 242 255;
+    --indigo-100: 224 231 255;
+    --indigo-200: 199 210 254;
+    --indigo-300: 165 180 252;
+    --indigo-400: 129 140 248;
+    --indigo-500: 99 102 241;
+    --indigo-600: 79 70 229;
+    --indigo-700: 67 56 202;
+    --indigo-800: 55 48 163;
+    --indigo-900: 49 46 129;
+    --rose-50: 255 241 242;
+    --rose-100: 255 228 230;
+    --rose-200: 254 205 211;
+    --rose-300: 253 164 175;
+    --rose-400: 251 113 133;
+    --rose-500: 244 63 94;
+    --rose-600: 225 29 72;
+    --rose-700: 190 18 60;
+    --rose-800: 159 18 57;
+    --rose-900: 136 19 55;
+    --red-50: 254 242 242;
+    --red-100: 254 226 226;
+    --red-200: 254 202 202;
+    --red-300: 252 165 165;
+    --red-400: 248 113 113;
+    --red-500: 239 68 68;
+    --red-600: 220 38 38;
+    --red-700: 185 28 28;
+    --red-800: 153 27 27;
+    --red-900: 127 29 29;
+    --amber-50: 255 251 235;
+    --amber-100: 254 243 199;
+    --amber-200: 253 230 138;
+    --amber-300: 252 211 77;
+    --amber-400: 251 191 36;
+    --amber-500: 245 158 11;
+    --amber-600: 217 119 6;
+    --amber-700: 180 83 9;
+    --amber-800: 146 64 14;
+    --amber-900: 120 53 15;
+    --green-50: 240 253 244;
+    --green-100: 220 252 231;
+    --green-200: 187 247 208;
+    --green-300: 134 239 172;
+    --green-400: 74 222 128;
+    --green-500: 34 197 94;
+    --green-600: 22 163 74;
+    --green-700: 21 128 61;
+    --green-800: 22 101 52;
+    --green-900: 20 83 45;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      color-scheme: dark;
+      --c-white: 38 42 51;
+      --c-ink: 230 232 235;
+      --c-brand: 88 196 220;
+      --c-brand-dark: 125 211 230;
+      --c-sidebar: 22 24 29;
+      --c-sidebar-hover: 36 40 48;
+      --gray-50: 27 30 36;
+      --gray-100: 48 53 63;
+      --gray-200: 58 64 76;
+      --gray-300: 74 81 96;
+      --gray-400: 107 114 128;
+      --gray-500: 139 147 160;
+      --gray-600: 163 171 181;
+      --gray-700: 196 201 208;
+      --gray-800: 216 220 225;
+      --gray-900: 230 232 235;
+      --blue-50: 41 54 78;
+      --blue-100: 43 63 98;
+      --blue-200: 45 72 117;
+      --blue-300: 48 86 148;
+      --blue-400: 96 165 250;
+      --blue-500: 96 165 250;
+      --blue-600: 147 197 253;
+      --blue-700: 147 197 253;
+      --blue-800: 191 219 254;
+      --blue-900: 219 234 254;
+      --indigo-50: 47 50 78;
+      --indigo-100: 53 56 97;
+      --indigo-200: 59 62 116;
+      --indigo-300: 68 72 146;
+      --indigo-400: 129 140 248;
+      --indigo-500: 129 140 248;
+      --indigo-600: 165 180 252;
+      --indigo-700: 165 180 252;
+      --indigo-800: 199 210 254;
+      --indigo-900: 224 231 255;
+      --rose-50: 67 45 57;
+      --rose-100: 87 47 61;
+      --rose-200: 108 49 66;
+      --rose-300: 141 52 72;
+      --rose-400: 251 113 133;
+      --rose-500: 251 113 133;
+      --rose-600: 253 164 175;
+      --rose-700: 253 164 175;
+      --rose-800: 254 205 211;
+      --rose-900: 255 228 230;
+      --red-50: 66 46 53;
+      --red-100: 86 48 55;
+      --red-200: 106 51 57;
+      --red-300: 138 55 60;
+      --red-400: 248 113 113;
+      --red-500: 248 113 113;
+      --red-600: 252 165 165;
+      --red-700: 252 165 165;
+      --red-800: 254 202 202;
+      --red-900: 254 226 226;
+      --amber-50: 67 58 45;
+      --amber-100: 88 70 41;
+      --amber-200: 108 81 37;
+      --amber-300: 142 100 31;
+      --amber-400: 251 191 36;
+      --amber-500: 251 191 36;
+      --amber-600: 252 211 77;
+      --amber-700: 252 211 77;
+      --amber-800: 253 230 138;
+      --amber-900: 254 243 199;
+      --green-50: 37 64 57;
+      --green-100: 37 79 61;
+      --green-200: 37 95 66;
+      --green-300: 36 120 72;
+      --green-400: 74 222 128;
+      --green-500: 74 222 128;
+      --green-600: 134 239 172;
+      --green-700: 134 239 172;
+      --green-800: 187 247 208;
+      --green-900: 220 252 231;
+    }
+  }
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+    --c-white: 38 42 51;
+    --c-ink: 230 232 235;
+    --c-brand: 88 196 220;
+    --c-brand-dark: 125 211 230;
+    --c-sidebar: 22 24 29;
+    --c-sidebar-hover: 36 40 48;
+    --gray-50: 27 30 36;
+    --gray-100: 48 53 63;
+    --gray-200: 58 64 76;
+    --gray-300: 74 81 96;
+    --gray-400: 107 114 128;
+    --gray-500: 139 147 160;
+    --gray-600: 163 171 181;
+    --gray-700: 196 201 208;
+    --gray-800: 216 220 225;
+    --gray-900: 230 232 235;
+    --blue-50: 41 54 78;
+    --blue-100: 43 63 98;
+    --blue-200: 45 72 117;
+    --blue-300: 48 86 148;
+    --blue-400: 96 165 250;
+    --blue-500: 96 165 250;
+    --blue-600: 147 197 253;
+    --blue-700: 147 197 253;
+    --blue-800: 191 219 254;
+    --blue-900: 219 234 254;
+    --indigo-50: 47 50 78;
+    --indigo-100: 53 56 97;
+    --indigo-200: 59 62 116;
+    --indigo-300: 68 72 146;
+    --indigo-400: 129 140 248;
+    --indigo-500: 129 140 248;
+    --indigo-600: 165 180 252;
+    --indigo-700: 165 180 252;
+    --indigo-800: 199 210 254;
+    --indigo-900: 224 231 255;
+    --rose-50: 67 45 57;
+    --rose-100: 87 47 61;
+    --rose-200: 108 49 66;
+    --rose-300: 141 52 72;
+    --rose-400: 251 113 133;
+    --rose-500: 251 113 133;
+    --rose-600: 253 164 175;
+    --rose-700: 253 164 175;
+    --rose-800: 254 205 211;
+    --rose-900: 255 228 230;
+    --red-50: 66 46 53;
+    --red-100: 86 48 55;
+    --red-200: 106 51 57;
+    --red-300: 138 55 60;
+    --red-400: 248 113 113;
+    --red-500: 248 113 113;
+    --red-600: 252 165 165;
+    --red-700: 252 165 165;
+    --red-800: 254 202 202;
+    --red-900: 254 226 226;
+    --amber-50: 67 58 45;
+    --amber-100: 88 70 41;
+    --amber-200: 108 81 37;
+    --amber-300: 142 100 31;
+    --amber-400: 251 191 36;
+    --amber-500: 251 191 36;
+    --amber-600: 252 211 77;
+    --amber-700: 252 211 77;
+    --amber-800: 253 230 138;
+    --amber-900: 254 243 199;
+    --green-50: 37 64 57;
+    --green-100: 37 79 61;
+    --green-200: 37 95 66;
+    --green-300: 36 120 72;
+    --green-400: 74 222 128;
+    --green-500: 74 222 128;
+    --green-600: 134 239 172;
+    --green-700: 134 239 172;
+    --green-800: 187 247 208;
+    --green-900: 220 252 231;
+  }
+  /* Always-dark areas keep white text, light grays and the React cyan accent. */
+  #sidebar, .on-dark {
+    --c-white: 255 255 255;
+    --c-brand: 97 218 251;
+    --c-brand-dark: 88 196 220;
+    --gray-50: 249 250 251;
+    --gray-100: 243 244 246;
+    --gray-200: 229 231 235;
+    --gray-300: 209 213 219;
+    --gray-400: 156 163 175;
+    --gray-500: 156 163 175;
+    --gray-600: 75 85 99;
+    --gray-700: 55 65 81;
+    --gray-800: 31 41 55;
+    --gray-900: 17 24 39;
+  }
+
+  /* Inline SVG figures: their fixed colours follow the theme. */
+  svg [fill="#ffffff"] { fill: rgb(var(--c-white)); }
+  svg [fill="#1f2430"] { fill: rgb(var(--c-ink)); }
+  svg [stroke="#1f2430"] { stroke: rgb(var(--c-ink)); }
+  svg [fill="#374151"] { fill: rgb(var(--gray-700)); }
+  svg [fill="#f1f3f5"],
+  svg [fill="#f3f4f6"] { fill: rgb(var(--gray-100)); }
+  svg [stroke="#9ca3af"] { stroke: rgb(var(--gray-400)); }
+
+  html { scroll-behavior: smooth; }
+  body { font-family: 'Roboto', sans-serif; }
+
+  /* Sidebar */
+  #sidebar {
+    transition: transform 0.25s ease-in-out;
+  }
+  #sidebar::-webkit-scrollbar { width: 6px; }
+  #sidebar::-webkit-scrollbar-thumb { background: #3a4052; border-radius: 4px; }
+
+  .step-link { position: relative; }
+  .step-link.is-active {
+    background-color: rgba(97, 218, 251, 0.12);
+    border-left: 3px solid #61dafb;
+    color: #ffffff;
+  }
+  .step-link .step-marker {
+    width: 1.75rem;
+    height: 1.75rem;
+    flex-shrink: 0;
+  }
+  .step-link.is-completed .step-marker .marker-number { display: none; }
+  .step-link.is-completed .step-marker .marker-check { display: flex; }
+  .step-link .step-marker .marker-check { display: none; }
+
+  /* Progress bar */
+  #progress-track {
+    height: 4px;
+    background: rgb(var(--gray-200));
+  }
+  #progress-bar {
+    height: 4px;
+    background: linear-gradient(90deg, rgb(var(--c-brand)), #61dafb);
+    width: 0%;
+    transition: width 0.3s ease-in-out;
+  }
+
+  /* Step panels */
+  .step-panel { display: none; }
+  .step-panel.is-active { display: block; }
+
+  /* Content cards */
+  .md-card {
+    background: rgb(var(--c-white));
+    border-radius: 0.75rem;
+    box-shadow: 0 1px 2px rgba(15,23,42,0.05), 0 1px 3px rgba(15,23,42,0.06);
+    border: 1px solid rgb(var(--gray-200));
+  }
+
+  /* Code blocks + copy button */
+  .code-block-wrapper { position: relative; }
+  .code-block-wrapper pre[class*="language-"] {
+    margin: 0;
+    border: 1px solid rgb(var(--gray-200));
+    border-radius: 0.5rem;
+    max-height: 32rem;
+  }
+  .copy-btn {
+    position: absolute;
+    top: 0.5rem;
+    right: 0.5rem;
+    z-index: 10;
+    font-size: 0.75rem;
+    line-height: 1;
+    padding: 0.4rem 0.6rem;
+    border-radius: 0.375rem;
+    background: rgba(255,255,255,0.1);
+    color: #d4d4d4;
+    border: 1px solid rgba(255,255,255,0.15);
+    cursor: pointer;
+    transition: background 0.15s ease-in-out;
+  }
+  .copy-btn:hover { background: rgba(255,255,255,0.2); }
+  .copy-btn.copied { color: #4ade80; border-color: #4ade80; }
+
+  /* Desktop sidebar collapse (the mobile menu keeps its own overlay) */
+  @media (min-width: 768px) {
+    html.sidebar-collapsed #sidebar { display: none; }
+  }
+
+  /* Quiz reset button, added next to each score line */
+  .quiz-score-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem 1rem;
+  }
+  .quiz-reset-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.3rem 0.7rem;
+    font-size: 0.8125rem;
+    border: 1px solid rgb(var(--gray-300));
+    border-radius: 0.375rem;
+    background: rgb(var(--c-white));
+    color: rgb(var(--gray-600));
+    cursor: pointer;
+  }
+  .quiz-reset-btn:hover { background: rgb(var(--gray-50)); color: rgb(var(--gray-900)); }
+  .quiz-reset-btn:focus-visible { outline: 2px solid rgb(var(--c-brand)); outline-offset: 2px; }
+  .quiz-reset-btn[data-armed="true"] {
+    border-color: rgb(var(--rose-600));
+    background: rgb(var(--rose-50));
+    color: rgb(var(--rose-800));
+  }
+
+  /* Mobile sidebar */
+  @media (max-width: 767px) {
+    #sidebar {
+      position: fixed;
+      inset: 0 auto 0 0;
+      z-index: 40;
+      transform: translateX(-100%);
+      width: 85vw;
+      max-width: 20rem;
+    }
+    #sidebar.is-open { transform: translateX(0); }
+    #sidebar-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.5);
+      z-index: 30;
+    }
+    #sidebar-overlay.is-open { display: block; }
+  }
+
+  /* Quiz */
+  .quiz-option {
+    display: block;
+    width: 100%;
+    text-align: left;
+    padding: 0.6rem 0.9rem;
+    border: 1px solid rgb(var(--gray-300));
+    border-radius: 0.375rem;
+    background: rgb(var(--c-white));
+    color: inherit;
+    cursor: pointer;
+  }
+  .quiz-option:hover:not(:disabled) { background: rgb(var(--gray-50)); }
+  .quiz-option:focus-visible { outline: 2px solid rgb(var(--c-brand)); outline-offset: 2px; }
+  .quiz-option:disabled { cursor: default; }
+  .quiz-option.is-correct { border-color: rgb(var(--green-600)); background: rgb(var(--green-50)); }
+  .quiz-option.is-wrong { border-color: rgb(var(--rose-600)); background: rgb(var(--rose-50)); }
+</style>
+</head>
+<body class="bg-gray-50 text-gray-900 antialiased">
+
+<div class="flex h-screen overflow-hidden">
+
+  <!-- Mobile overlay -->
+  <div id="sidebar-overlay"></div>
+
+  <!-- Sidebar -->
+  <aside id="sidebar" class="bg-sidebar text-gray-300 w-72 flex-shrink-0 flex flex-col overflow-y-auto">
+    <div class="px-5 py-5 border-b border-white/10">
+      <p class="text-xs uppercase tracking-wide text-gray-400">IAM1 - Systèmes d'exploitation mobiles</p>
+      <h1 class="text-white font-medium text-base mt-1">Systèmes d'exploitation mobiles</h1>
+      <p class="text-xs text-gray-400 mt-1" id="sidebar-session-title">Session 01 - Architecture d&#x27;un OS mobile, premier système embarqué</p>
+    </div>
+    <nav class="flex-1 py-2" aria-label="Étapes du codelab">
+      <ul id="step-nav-list">
+<li>
+<a href="#step-1" class="step-link flex items-center gap-3 px-5 py-3 hover:bg-sidebar-hover" data-step="step-1">
+<span class="step-marker rounded-full bg-white/10 flex items-center justify-center text-xs">
+<span class="marker-number">1</span>
+<i class="marker-check fa-solid fa-check items-center justify-center text-brand" aria-hidden="true"></i>
+</span>
+<span>Prérequis et objectifs</span>
+</a>
+</li>
+<li data-nav-section="cours" class="px-5 pt-4 pb-1 text-xs uppercase tracking-wide text-gray-500">Cours (08h30)</li>
+<li>
+<a href="#step-2" class="step-link flex items-center gap-3 px-5 py-3 hover:bg-sidebar-hover" data-step="step-2">
+<span class="step-marker rounded-full bg-white/10 flex items-center justify-center text-xs">
+<span class="marker-number">2</span>
+<i class="marker-check fa-solid fa-check items-center justify-center text-brand" aria-hidden="true"></i>
+</span>
+<span>Cours — Qu&#x27;est-ce qui rend un OS « mobile » ?</span>
+</a>
+</li>
+<li>
+<a href="#step-3" class="step-link flex items-center gap-3 px-5 py-3 hover:bg-sidebar-hover" data-step="step-3">
+<span class="step-marker rounded-full bg-white/10 flex items-center justify-center text-xs">
+<span class="marker-number">3</span>
+<i class="marker-check fa-solid fa-check items-center justify-center text-brand" aria-hidden="true"></i>
+</span>
+<span>Cours — L&#x27;architecture en couches</span>
+</a>
+</li>
+<li>
+<a href="#step-4" class="step-link flex items-center gap-3 px-5 py-3 hover:bg-sidebar-hover" data-step="step-4">
+<span class="step-marker rounded-full bg-white/10 flex items-center justify-center text-xs">
+<span class="marker-number">4</span>
+<i class="marker-check fa-solid fa-check items-center justify-center text-brand" aria-hidden="true"></i>
+</span>
+<span>Cours — Les quatre composants d&#x27;un Linux embarqué</span>
+</a>
+</li>
+<li>
+<a href="#step-5" class="step-link flex items-center gap-3 px-5 py-3 hover:bg-sidebar-hover" data-step="step-5">
+<span class="step-marker rounded-full bg-white/10 flex items-center justify-center text-xs">
+<span class="marker-number">5</span>
+<i class="marker-check fa-solid fa-check items-center justify-center text-brand" aria-hidden="true"></i>
+</span>
+<span>Cours — La séquence de démarrage</span>
+</a>
+</li>
+<li>
+<a href="#step-6" class="step-link flex items-center gap-3 px-5 py-3 hover:bg-sidebar-hover" data-step="step-6">
+<span class="step-marker rounded-full bg-white/10 flex items-center justify-center text-xs">
+<span class="marker-number">6</span>
+<i class="marker-check fa-solid fa-check items-center justify-center text-brand" aria-hidden="true"></i>
+</span>
+<span>Cours — OS généraliste ou OS temps réel ?</span>
+</a>
+</li>
+<li>
+<a href="#step-7" class="step-link flex items-center gap-3 px-5 py-3 hover:bg-sidebar-hover" data-step="step-7">
+<span class="step-marker rounded-full bg-white/10 flex items-center justify-center text-xs">
+<span class="marker-number">7</span>
+<i class="marker-check fa-solid fa-check items-center justify-center text-brand" aria-hidden="true"></i>
+</span>
+<span>Cours — Quiz et questions</span>
+</a>
+</li>
+<li data-nav-section="atelier" class="px-5 pt-4 pb-1 text-xs uppercase tracking-wide text-gray-500">Atelier (10h10)</li>
+<li>
+<a href="#step-8" class="step-link flex items-center gap-3 px-5 py-3 hover:bg-sidebar-hover" data-step="step-8">
+<span class="step-marker rounded-full bg-white/10 flex items-center justify-center text-xs">
+<span class="marker-number">8</span>
+<i class="marker-check fa-solid fa-check items-center justify-center text-brand" aria-hidden="true"></i>
+</span>
+<span>Étape 1 — démarrer votre système</span>
+</a>
+</li>
+<li>
+<a href="#step-9" class="step-link flex items-center gap-3 px-5 py-3 hover:bg-sidebar-hover" data-step="step-9">
+<span class="step-marker rounded-full bg-white/10 flex items-center justify-center text-xs">
+<span class="marker-number">9</span>
+<i class="marker-check fa-solid fa-check items-center justify-center text-brand" aria-hidden="true"></i>
+</span>
+<span>Étape 2 — explorer le système</span>
+</a>
+</li>
+<li>
+<a href="#step-10" class="step-link flex items-center gap-3 px-5 py-3 hover:bg-sidebar-hover" data-step="step-10">
+<span class="step-marker rounded-full bg-white/10 flex items-center justify-center text-xs">
+<span class="marker-number">10</span>
+<i class="marker-check fa-solid fa-check items-center justify-center text-brand" aria-hidden="true"></i>
+</span>
+<span>Étape 3 — observer la construction côté PC</span>
+</a>
+</li>
+<li>
+<a href="#step-11" class="step-link flex items-center gap-3 px-5 py-3 hover:bg-sidebar-hover" data-step="step-11">
+<span class="step-marker rounded-full bg-white/10 flex items-center justify-center text-xs">
+<span class="marker-number">11</span>
+<i class="marker-check fa-solid fa-check items-center justify-center text-brand" aria-hidden="true"></i>
+</span>
+<span>Étape 4 — personnaliser le système</span>
+</a>
+</li>
+<li>
+<a href="#step-12" class="step-link flex items-center gap-3 px-5 py-3 hover:bg-sidebar-hover" data-step="step-12">
+<span class="step-marker rounded-full bg-white/10 flex items-center justify-center text-xs">
+<span class="marker-number">12</span>
+<i class="marker-check fa-solid fa-check items-center justify-center text-brand" aria-hidden="true"></i>
+</span>
+<span>Étape 5 — ajouter un service au démarrage</span>
+</a>
+</li>
+<li>
+<a href="#step-13" class="step-link flex items-center gap-3 px-5 py-3 hover:bg-sidebar-hover" data-step="step-13">
+<span class="step-marker rounded-full bg-white/10 flex items-center justify-center text-xs">
+<span class="marker-number">13</span>
+<i class="marker-check fa-solid fa-check items-center justify-center text-brand" aria-hidden="true"></i>
+</span>
+<span>Étape 6 — reconstruire et vérifier</span>
+</a>
+</li>
+<li>
+<a href="#step-14" class="step-link flex items-center gap-3 px-5 py-3 hover:bg-sidebar-hover" data-step="step-14">
+<span class="step-marker rounded-full bg-white/10 flex items-center justify-center text-xs">
+<span class="marker-number">14</span>
+<i class="marker-check fa-solid fa-check items-center justify-center text-brand" aria-hidden="true"></i>
+</span>
+<span>Étape 7 — mesurer</span>
+</a>
+</li>
+<li>
+<a href="#step-15" class="step-link flex items-center gap-3 px-5 py-3 hover:bg-sidebar-hover" data-step="step-15">
+<span class="step-marker rounded-full bg-white/10 flex items-center justify-center text-xs">
+<span class="marker-number">15</span>
+<i class="marker-check fa-solid fa-check items-center justify-center text-brand" aria-hidden="true"></i>
+</span>
+<span>Dépannage</span>
+</a>
+</li>
+<li data-nav-section="fin" class="px-5 pt-4 pb-1 text-xs uppercase tracking-wide text-gray-500">Rendu</li>
+<li>
+<a href="#step-16" class="step-link flex items-center gap-3 px-5 py-3 hover:bg-sidebar-hover" data-step="step-16">
+<span class="step-marker rounded-full bg-white/10 flex items-center justify-center text-xs">
+<span class="marker-number">16</span>
+<i class="marker-check fa-solid fa-check items-center justify-center text-brand" aria-hidden="true"></i>
+</span>
+<span>Livrable</span>
+</a>
+</li>
+</ul>
+    </nav>
+    <div class="px-5 py-4 border-t border-white/10 text-xs text-gray-500">
+      <a href="index.html" class="hover:text-gray-300"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i> Retour au sommaire</a>
+    </div>
+  </aside>
+
+  <!-- Main column -->
+  <div class="flex-1 flex flex-col overflow-hidden">
+
+    <!-- Header -->
+    <header class="bg-white border-b border-gray-200 px-4 md:px-6 py-3 flex items-center gap-4">
+      <button id="sidebar-toggle" class="md:hidden text-gray-600 hover:text-gray-900" aria-label="Ouvrir le menu des étapes">
+        <i class="fa-solid fa-bars text-lg" aria-hidden="true"></i>
+      </button>
+      <button id="sidebar-collapse" type="button" class="hidden md:inline-flex items-center px-2.5 py-2 rounded-md border border-gray-300 text-gray-600 hover:bg-gray-100 text-sm" aria-label="Masquer le menu des étapes" aria-controls="sidebar" aria-expanded="true" title="Masquer le menu des étapes">
+        <i class="fa-solid fa-table-columns" aria-hidden="true"></i>
+      </button>
+      <div class="flex-1 min-w-0">
+        <p class="text-xs text-gray-500">Session 01 - IAM1 Systèmes d'exploitation mobiles</p>
+        <h2 id="current-step-title" class="font-medium text-gray-900 truncate">Prérequis et objectifs</h2>
+      </div>
+      <div class="flex items-center gap-2">
+        <button id="theme-toggle" type="button" class="px-2.5 py-2 rounded-md border border-gray-300 text-gray-600 hover:bg-gray-100 text-sm" aria-label="Thème automatique. Passer au thème clair" title="Thème : automatique">
+          <i class="fa-solid fa-circle-half-stroke" aria-hidden="true"></i>
+        </button>
+        <button id="prev-step" class="px-3 py-2 rounded-md border border-gray-300 text-gray-600 hover:bg-gray-100 disabled:opacity-40 disabled:cursor-not-allowed text-sm flex items-center gap-2" aria-label="Étape précédente">
+          <i class="fa-solid fa-chevron-left" aria-hidden="true"></i>
+          <span class="hidden sm:inline">Précédent</span>
+        </button>
+        <button id="next-step" class="px-3 py-2 rounded-md bg-brand text-white hover:bg-brand-dark disabled:opacity-40 disabled:cursor-not-allowed text-sm flex items-center gap-2" aria-label="Étape suivante">
+          <span class="hidden sm:inline">Suivant</span>
+          <i class="fa-solid fa-chevron-right" aria-hidden="true"></i>
+        </button>
+      </div>
+    </header>
+
+    <!-- Progress bar -->
+    <div id="progress-track" class="w-full">
+      <div id="progress-bar"></div>
+    </div>
+
+    <!-- Content -->
+    <main id="content" class="flex-1 overflow-y-auto">
+      <div class="max-w-4xl mx-auto px-4 md:px-6 py-8 space-y-6">
+<section id="step-1" class="step-panel is-active" data-title="Prérequis et objectifs">
+<div class="md-card p-6">
+<h3 class="text-xl font-medium mb-3 flex items-center gap-2"><i class="fa-solid fa-flag text-brand" aria-hidden="true"></i> Objectifs et organisation</h3>
+<p class="text-gray-700 leading-relaxed mb-3"><strong>Module :</strong> Systèmes d'exploitation mobiles, IAM 1 <strong>Séance :</strong> vendredi 08/01 (cours 08h30, atelier 10h10, Labo 9) <strong>Durée estimée :</strong> 1 h de lecture + 3 h de pratique <strong>Rendu :</strong> jeudi 14/01 avant 23h59</p>
+<p class="text-gray-700 leading-relaxed mb-3"><strong>Prérequis :</strong> la fiche « Préparer son environnement » est faite et <code class="bg-gray-100 px-1.5 py-0.5 rounded text-sm">output/images/</code> contient <code class="bg-gray-100 px-1.5 py-0.5 rounded text-sm">Image</code>, <code class="bg-gray-100 px-1.5 py-0.5 rounded text-sm">rootfs.ext4</code> et <code class="bg-gray-100 px-1.5 py-0.5 rounded text-sm">start-qemu.sh</code>.</p>
+
+</div>
+<div class="md-card p-6 mt-6">
+<h3 class="text-lg font-medium mb-3 flex items-center gap-2"><i class="fa-solid fa-circle-info text-brand" aria-hidden="true"></i> Ce que vous allez apprendre</h3>
+<ul class="list-disc pl-6 space-y-1 text-gray-700 mb-3">
+<li>Les couches d'un système d'exploitation mobile, d'Android et d'iOS.</li>
+<li>Les quatre composants de tout système Linux embarqué.</li>
+<li>La séquence de démarrage d'un appareil mobile, de la mise sous tension à l'écran d'accueil.</li>
+</ul>
+
+</div>
+<div class="md-card p-6 mt-6">
+<h3 class="text-lg font-medium mb-3 flex items-center gap-2"><i class="fa-solid fa-circle-info text-brand" aria-hidden="true"></i> Ce que vous allez construire</h3>
+<p class="text-gray-700 leading-relaxed mb-3">Votre propre système Linux pour une carte ARM 64 bits, démarré dans l'émulateur QEMU. Vous allez le personnaliser (nom, bannière, mot de passe, service au démarrage) et mesurer sa taille et son temps de démarrage. Ce système servira de base à tous les codelabs suivants et au mini-projet.</p>
+
+</div>
+</section>
+
+<section id="step-2" class="step-panel" data-title="Cours — Qu&#x27;est-ce qui rend un OS « mobile » ?">
+<div class="md-card p-6">
+<h3 class="text-xl font-medium mb-3 flex items-center gap-2"><i class="fa-solid fa-book-open text-brand" aria-hidden="true"></i> Qu&#x27;est-ce qui rend un OS « mobile » ?</h3>
+<p class="text-gray-700 leading-relaxed mb-3">Un OS mobile est un système d'exploitation généraliste soumis à des contraintes fortes :</p>
+<div class="overflow-x-auto my-4"><table class="w-full text-sm text-left border border-gray-200">
+<thead class="bg-gray-100 text-gray-700">
+<tr class="header">
+<th scope="col" class="px-3 py-2">Contrainte</th>
+<th scope="col" class="px-3 py-2">Conséquence pour l'OS</th>
+</tr>
+</thead>
+<tbody class="text-gray-700">
+<tr class="odd">
+<td class="px-3 py-2 align-top">Batterie limitée</td>
+<td class="px-3 py-2 align-top">Mise en veille agressive, gestion fine de la fréquence du processeur, tâches de fond limitées</td>
+</tr>
+<tr class="even">
+<td class="px-3 py-2 align-top">Mémoire limitée, pas de swap sur disque</td>
+<td class="px-3 py-2 align-top">L'OS tue lui-même des applications quand la mémoire manque (Android : LMKD)</td>
+</tr>
+<tr class="odd">
+<td class="px-3 py-2 align-top">Matériel très varié (SoC, capteurs, modem)</td>
+<td class="px-3 py-2 align-top">Une couche d'abstraction matérielle (HAL) sépare les pilotes du reste du système</td>
+</tr>
+<tr class="even">
+<td class="px-3 py-2 align-top">Appareil personnel, toujours connecté</td>
+<td class="px-3 py-2 align-top">Isolation forte des applications, permissions, démarrage vérifié</td>
+</tr>
+<tr class="odd">
+<td class="px-3 py-2 align-top">Interaction tactile en temps réel</td>
+<td class="px-3 py-2 align-top">Priorités d'ordonnancement pour l'interface, latence faible</td>
+</tr>
+</tbody>
+</table></div>
+<p class="text-gray-700 leading-relaxed mb-3">Toute la suite du module revient sur ces lignes : ordonnancement (semaine 2), mémoire (semaine 3), E/S et sécurité (semaine 4).</p>
+
+</div>
+</section>
+
+<section id="step-3" class="step-panel" data-title="Cours — L&#x27;architecture en couches">
+<div class="md-card p-6">
+<h3 class="text-xl font-medium mb-3 flex items-center gap-2"><i class="fa-solid fa-book-open text-brand" aria-hidden="true"></i> L&#x27;architecture en couches</h3>
+<p class="text-gray-700 leading-relaxed mb-3">Presque tous les OS mobiles suivent le même empilement :</p>
+<pre><code class="language-none">+-------------------------------------------+
+|  Applications                             |
++-------------------------------------------+
+|  Framework applicatif (API pour les devs) |
++-------------------------------------------+
+|  Runtime + bibliothèques natives          |
++-------------------------------------------+
+|  HAL (abstraction matérielle)             |
++-------------------------------------------+
+|  Noyau (ordonnanceur, mémoire, pilotes)   |
++-------------------------------------------+
+|  Matériel : SoC ARM, RAM, flash, capteurs |
++-------------------------------------------+</code></pre>
+<p class="text-gray-700 leading-relaxed mb-3"><strong>Android</strong> remplit ces couches ainsi :</p>
+<div class="overflow-x-auto my-4"><table class="w-full text-sm text-left border border-gray-200">
+<thead class="bg-gray-100 text-gray-700">
+<tr class="header">
+<th scope="col" class="px-3 py-2">Couche</th>
+<th scope="col" class="px-3 py-2">Android</th>
+</tr>
+</thead>
+<tbody class="text-gray-700">
+<tr class="odd">
+<td class="px-3 py-2 align-top">Noyau</td>
+<td class="px-3 py-2 align-top">Noyau Linux (GKI) + pilotes du fabricant sous forme de modules</td>
+</tr>
+<tr class="even">
+<td class="px-3 py-2 align-top">HAL</td>
+<td class="px-3 py-2 align-top">Interfaces AIDL/HIDL : caméra, audio, capteurs, radio...</td>
+</tr>
+<tr class="odd">
+<td class="px-3 py-2 align-top">Runtime et bibliothèques</td>
+<td class="px-3 py-2 align-top">ART (Android Runtime) exécute le bytecode DEX ; bibliothèques natives (libc Bionic, SQLite, OpenGL ES, Media)</td>
+</tr>
+<tr class="even">
+<td class="px-3 py-2 align-top">Framework</td>
+<td class="px-3 py-2 align-top">Services Java/Kotlin dans <code class="bg-gray-100 px-1.5 py-0.5 rounded text-sm">system_server</code> : ActivityManager, PackageManager, WindowManager...</td>
+</tr>
+<tr class="odd">
+<td class="px-3 py-2 align-top">Applications</td>
+<td class="px-3 py-2 align-top">Applications système et applications installées, chacune dans son bac à sable</td>
+</tr>
+</tbody>
+</table></div>
+<p class="text-gray-700 leading-relaxed mb-3">La communication entre couches et entre processus passe par <strong>Binder</strong>, un mécanisme d'IPC propre à Android, implémenté dans le noyau.</p>
+<p class="text-gray-700 leading-relaxed mb-3"><strong>iOS</strong> suit la même logique avec d'autres noms : noyau XNU (Mach + BSD), Core OS, Core Services, Media, puis Cocoa Touch / SwiftUI pour les applications.</p>
+
+</div>
+</section>
+
+<section id="step-4" class="step-panel" data-title="Cours — Les quatre composants d&#x27;un Linux embarqué">
+<div class="md-card p-6">
+<h3 class="text-xl font-medium mb-3 flex items-center gap-2"><i class="fa-solid fa-book-open text-brand" aria-hidden="true"></i> Les quatre composants d&#x27;un Linux embarqué</h3>
+<p class="text-gray-700 leading-relaxed mb-3">Sous les couches hautes, tout système Linux embarqué (un téléphone Android, une box, une borne de paiement) repose sur quatre composants :</p>
+<ol type="1">
+<li><strong>La chaîne de compilation croisée (toolchain).</strong> On compile sur un PC x86_64 du code qui tournera sur un processeur ARM. Il faut donc un compilateur « croisé » : <code class="bg-gray-100 px-1.5 py-0.5 rounded text-sm">aarch64-linux-gcc</code>.</li>
+<li><strong>Le chargeur d'amorçage (bootloader).</strong> Il initialise la RAM et charge le noyau. Sur téléphone : ABL/U-Boot ; dans ce codelab, QEMU joue ce rôle en chargeant directement le noyau.</li>
+<li><strong>Le noyau Linux.</strong> Ordonnanceur, mémoire, pilotes, systèmes de fichiers, réseau.</li>
+<li><strong>Le système de fichiers racine (rootfs).</strong> Le premier programme (<code class="bg-gray-100 px-1.5 py-0.5 rounded text-sm">init</code>), les bibliothèques, les commandes et les fichiers de configuration.</li>
+</ol>
+<p class="text-gray-700 leading-relaxed mb-3"><strong>Buildroot</strong> est un outil qui construit ces quatre composants d'un coup à partir des sources, selon une configuration. <strong>Yocto</strong> fait la même chose à plus grande échelle (utilisé dans l'industrie automobile, par exemple). <strong>AOSP</strong> est l'équivalent pour Android, mais sa compilation demande environ 400 Go de disque et 64 Go de RAM.</p>
+
+</div>
+</section>
+
+<section id="step-5" class="step-panel" data-title="Cours — La séquence de démarrage">
+<div class="md-card p-6">
+<h3 class="text-xl font-medium mb-3 flex items-center gap-2"><i class="fa-solid fa-book-open text-brand" aria-hidden="true"></i> La séquence de démarrage</h3>
+<pre><code class="language-none">Mise sous tension
+   -&gt; ROM de démarrage du SoC (code gravé, vérifie le bootloader)
+   -&gt; Bootloader (initialise la RAM, charge noyau + device tree)
+   -&gt; Noyau Linux (initialise les pilotes, monte le rootfs)
+   -&gt; init (premier processus, PID 1)
+   -&gt; Services système
+   -&gt; Interface utilisateur / applications</code></pre>
+<div class="overflow-x-auto my-4"><table class="w-full text-sm text-left border border-gray-200">
+<thead class="bg-gray-100 text-gray-700">
+<tr class="header">
+<th scope="col" class="px-3 py-2">Étape</th>
+<th scope="col" class="px-3 py-2">Android</th>
+<th scope="col" class="px-3 py-2">Votre système Buildroot</th>
+</tr>
+</thead>
+<tbody class="text-gray-700">
+<tr class="odd">
+<td class="px-3 py-2 align-top">PID 1</td>
+<td class="px-3 py-2 align-top"><code class="bg-gray-100 px-1.5 py-0.5 rounded text-sm">init</code> d'Android, piloté par les fichiers <code class="bg-gray-100 px-1.5 py-0.5 rounded text-sm">init.rc</code></td>
+<td class="px-3 py-2 align-top"><code class="bg-gray-100 px-1.5 py-0.5 rounded text-sm">init</code> de BusyBox, piloté par <code class="bg-gray-100 px-1.5 py-0.5 rounded text-sm">/etc/inittab</code></td>
+</tr>
+<tr class="even">
+<td class="px-3 py-2 align-top">Services</td>
+<td class="px-3 py-2 align-top"><code class="bg-gray-100 px-1.5 py-0.5 rounded text-sm">servicemanager</code>, <code class="bg-gray-100 px-1.5 py-0.5 rounded text-sm">surfaceflinger</code>, puis <strong>Zygote</strong> qui démarre <code class="bg-gray-100 px-1.5 py-0.5 rounded text-sm">system_server</code></td>
+<td class="px-3 py-2 align-top">Scripts <code class="bg-gray-100 px-1.5 py-0.5 rounded text-sm">/etc/init.d/S??*</code> lancés dans l'ordre par <code class="bg-gray-100 px-1.5 py-0.5 rounded text-sm">/etc/init.d/rcS</code></td>
+</tr>
+<tr class="odd">
+<td class="px-3 py-2 align-top">Applications</td>
+<td class="px-3 py-2 align-top">Chaque application est un processus « cloné » depuis Zygote</td>
+<td class="px-3 py-2 align-top">Un shell sur la console série</td>
+</tr>
+</tbody>
+</table></div>
+
+</div>
+</section>
+
+<section id="step-6" class="step-panel" data-title="Cours — OS généraliste ou OS temps réel ?">
+<div class="md-card p-6">
+<h3 class="text-xl font-medium mb-3 flex items-center gap-2"><i class="fa-solid fa-book-open text-brand" aria-hidden="true"></i> OS généraliste ou OS temps réel ?</h3>
+<p class="text-gray-700 leading-relaxed mb-3">Un <strong>RTOS</strong> (FreeRTOS, Zephyr) garantit qu'une tâche répond avant une échéance fixée. Il tourne sur de petits microcontrôleurs, sans protection mémoire. Un <strong>OS généraliste</strong> (Linux, XNU) optimise le débit moyen et l'équité. Dans un téléphone, les deux cohabitent : Linux sur le processeur principal, un RTOS dans le modem ou le capteur de mouvement. La semaine 2 montre comment rendre Linux lui-même temps réel (PREEMPT_RT).</p>
+
+</div>
+</section>
+
+<section id="step-7" class="step-panel" data-title="Cours — Quiz et questions">
+<div class="md-card p-6">
+<h3 class="text-xl font-medium mb-3 flex items-center gap-2"><i class="fa-solid fa-box-archive text-brand" aria-hidden="true"></i> Questions à rendre avec le compte rendu</h3>
+<ol type="1">
+<li>Citez deux contraintes d'un appareil mobile et la réponse de l'OS à chacune.</li>
+<li>À quoi sert la couche HAL d'Android ? Que se passerait-il sans elle ?</li>
+<li>Quel est le rôle de Binder ?</li>
+<li>Pourquoi a-t-on besoin d'une chaîne de compilation croisée pour un système embarqué ?</li>
+<li>Nommez les quatre composants d'un Linux embarqué.</li>
+<li>Quel est le PID du premier processus lancé par le noyau ? Comment s'appelle-t-il sur Android ?</li>
+<li>Qu'est-ce que Zygote, et pourquoi accélère-t-il le lancement des applications ?</li>
+<li>Donnez un exemple de RTOS présent à l'intérieur d'un smartphone.</li>
+</ol>
+
+</div>
+<div class="md-card p-6 mt-6">
+<h3 class="text-lg font-medium mb-3 flex items-center gap-2"><i class="fa-solid fa-circle-question text-brand" aria-hidden="true"></i> Quiz éclair (auto-évaluation)</h3>
+<div class="quiz-question mb-6" id="quiz-s01-q01" data-answer="b">
+<p class="font-medium text-gray-900 mb-3">Un fabricant change de capteur photo. Grâce à la HAL, quelle partie d'Android doit être modifiée ?</p>
+<div class="space-y-2" role="group" aria-label="Réponses à la question 1">
+<button type="button" class="quiz-option" data-option="a">Le framework applicatif et toutes les applications photo</button>
+<button type="button" class="quiz-option" data-option="b">Seulement l'implémentation de la HAL caméra et le pilote</button>
+<button type="button" class="quiz-option" data-option="c">Le runtime ART</button>
+</div>
+<p class="quiz-feedback text-sm font-medium text-gray-900 mt-3" aria-live="polite" hidden></p>
+<p class="quiz-explain text-sm text-gray-700 mt-1" hidden>La HAL fixe une interface stable entre le framework et le matériel : seul le code du fabricant situé sous cette interface change.</p>
+</div>
+<div class="quiz-question mb-6" id="quiz-s01-q02" data-answer="b">
+<p class="font-medium text-gray-900 mb-3">Vous lancez <code>file output/target/bin/busybox</code> sur votre PC x86_64. Que lisez-vous ?</p>
+<div class="space-y-2" role="group" aria-label="Réponses à la question 2">
+<button type="button" class="quiz-option" data-option="a">ELF 64-bit, x86-64</button>
+<button type="button" class="quiz-option" data-option="b">ELF 64-bit, ARM aarch64</button>
+<button type="button" class="quiz-option" data-option="c">Un script shell</button>
+</div>
+<p class="quiz-feedback text-sm font-medium text-gray-900 mt-3" aria-live="polite" hidden></p>
+<p class="quiz-explain text-sm text-gray-700 mt-1" hidden>La chaîne croisée de Buildroot produit du code pour la cible ARM : le PC le compile mais ne peut pas l'exécuter lui-même.</p>
+</div>
+<div class="quiz-question mb-6" id="quiz-s01-q03" data-answer="b">
+<p class="font-medium text-gray-900 mb-3">Un script nommé <code>bonjour</code> (sans S devant), exécutable, est placé dans /etc/init.d/. Que se passe-t-il au démarrage ?</p>
+<div class="space-y-2" role="group" aria-label="Réponses à la question 3">
+<button type="button" class="quiz-option" data-option="a">Il est lancé en dernier</button>
+<button type="button" class="quiz-option" data-option="b">Il n'est pas lancé</button>
+<button type="button" class="quiz-option" data-option="c">Le démarrage échoue</button>
+</div>
+<p class="quiz-feedback text-sm font-medium text-gray-900 mt-3" aria-live="polite" hidden></p>
+<p class="quiz-explain text-sm text-gray-700 mt-1" hidden>rcS ne lance que les scripts dont le nom commence par S suivi d'un numéro, dans l'ordre alphabétique.</p>
+</div>
+<p class="text-sm text-gray-600">Score de la session : <span data-quiz-score>0 / 0</span> (bonnes réponses au premier essai). Ce quiz n'est pas noté : il vous sert à vérifier votre compréhension avant de répondre aux questions à rendre.</p>
+</div>
+</section>
+
+<section id="step-8" class="step-panel" data-title="Étape 1 — démarrer votre système">
+<div class="md-card p-6">
+<h3 class="text-xl font-medium mb-3 flex items-center gap-2"><i class="fa-solid fa-terminal text-brand" aria-hidden="true"></i> Étape 1 — démarrer votre système</h3>
+<p class="text-gray-700 leading-relaxed mb-3">Dans le dossier de Buildroot :</p>
+<div class="code-block-wrapper">
+  <button class="copy-btn" aria-label="Copier la commande">Copier</button>
+  <pre><code class="language-bash">cd ~/buildroot
+./output/images/start-qemu.sh</code></pre>
+</div>
+<p class="text-gray-700 leading-relaxed mb-3">Le noyau affiche ses messages de démarrage, puis :</p>
+<pre><code class="language-none">Welcome to Buildroot
+buildroot login:</code></pre>
+<p class="text-gray-700 leading-relaxed mb-3">Connectez-vous avec <code class="bg-gray-100 px-1.5 py-0.5 rounded text-sm">root</code> (pas de mot de passe).</p>
+<div class="border-l-4 border-blue-500 bg-blue-50 p-4 rounded flex gap-3 my-4"><i class="fa-solid fa-circle-info text-blue-500 mt-1" aria-hidden="true"></i><div class="text-sm text-gray-800"><p class="text-gray-700 leading-relaxed mb-3"><strong>Pour quitter QEMU :</strong> tapez <code class="bg-gray-100 px-1.5 py-0.5 rounded text-sm">Ctrl+A</code>, relâchez, puis <code class="bg-gray-100 px-1.5 py-0.5 rounded text-sm">X</code>. Ou tapez <code class="bg-gray-100 px-1.5 py-0.5 rounded text-sm">poweroff</code> dans le système.</p></div></div>
+<p class="text-gray-700 leading-relaxed mb-3"><strong>Point de contrôle 1 :</strong> vous avez un prompt <code class="bg-gray-100 px-1.5 py-0.5 rounded text-sm">#</code>. Faites une capture d'écran.</p>
+
+</div>
+</section>
+
+<section id="step-9" class="step-panel" data-title="Étape 2 — explorer le système">
+<div class="md-card p-6">
+<h3 class="text-xl font-medium mb-3 flex items-center gap-2"><i class="fa-solid fa-terminal text-brand" aria-hidden="true"></i> Étape 2 — explorer le système</h3>
+<p class="text-gray-700 leading-relaxed mb-3">Tapez chaque commande et notez la réponse dans votre compte rendu.</p>
+<div class="code-block-wrapper">
+  <button class="copy-btn" aria-label="Copier la commande">Copier</button>
+  <pre><code class="language-bash">uname -a                 # version du noyau et architecture
+cat /proc/cpuinfo        # processeur émulé
+free                     # mémoire totale et utilisée
+ps                       # processus en cours
+cat /etc/inittab         # ce que fait init au démarrage
+ls /etc/init.d/          # scripts de démarrage
+ls -l /bin | head        # où pointent les commandes ?
+df -h /                  # taille du rootfs
+dmesg | tail -n 20       # derniers messages du noyau</code></pre>
+</div>
+<p class="text-gray-700 leading-relaxed mb-3">Remarquez que presque toutes les commandes de <code class="bg-gray-100 px-1.5 py-0.5 rounded text-sm">/bin</code> sont des liens vers un seul programme : <strong>BusyBox</strong>. C'est ce qui permet un système complet en quelques mégaoctets.</p>
+<p class="text-gray-700 leading-relaxed mb-3"><strong>Point de contrôle 2 :</strong> vous savez dire quel est le PID 1, combien de processus tournent et combien de mémoire est libre.</p>
+<p class="text-gray-700 leading-relaxed mb-3">Quittez QEMU (<code class="bg-gray-100 px-1.5 py-0.5 rounded text-sm">poweroff</code>).</p>
+
+</div>
+</section>
+
+<section id="step-10" class="step-panel" data-title="Étape 3 — observer la construction côté PC">
+<div class="md-card p-6">
+<h3 class="text-xl font-medium mb-3 flex items-center gap-2"><i class="fa-solid fa-terminal text-brand" aria-hidden="true"></i> Étape 3 — observer la construction côté PC</h3>
+<p class="text-gray-700 leading-relaxed mb-3">Sur votre PC (pas dans QEMU) :</p>
+<div class="code-block-wrapper">
+  <button class="copy-btn" aria-label="Copier la commande">Copier</button>
+  <pre><code class="language-bash">cd ~/buildroot
+ls output/
+ls output/host/bin/ | grep aarch64 | head
+file output/target/bin/busybox
+ls -lh output/images/</code></pre>
+</div>
+<ul class="list-disc pl-6 space-y-1 text-gray-700 mb-3">
+<li><code class="bg-gray-100 px-1.5 py-0.5 rounded text-sm">output/host/</code> contient la chaîne de compilation croisée (composant 1).</li>
+<li><code class="bg-gray-100 px-1.5 py-0.5 rounded text-sm">output/build/</code> contient les sources compilées de chaque paquet.</li>
+<li><code class="bg-gray-100 px-1.5 py-0.5 rounded text-sm">output/target/</code> est le rootfs avant d'être emballé (composant 4).</li>
+<li><code class="bg-gray-100 px-1.5 py-0.5 rounded text-sm">output/images/Image</code> est le noyau (composant 3).</li>
+</ul>
+<p class="text-gray-700 leading-relaxed mb-3">La commande <code class="bg-gray-100 px-1.5 py-0.5 rounded text-sm">file</code> doit répondre <code class="bg-gray-100 px-1.5 py-0.5 rounded text-sm">ELF 64-bit LSB executable, ARM aarch64</code> : votre PC x86_64 a produit un programme qu'il ne peut pas exécuter lui-même.</p>
+
+</div>
+</section>
+
+<section id="step-11" class="step-panel" data-title="Étape 4 — personnaliser le système">
+<div class="md-card p-6">
+<h3 class="text-xl font-medium mb-3 flex items-center gap-2"><i class="fa-solid fa-terminal text-brand" aria-hidden="true"></i> Étape 4 — personnaliser le système</h3>
+<p class="text-gray-700 leading-relaxed mb-3">Ouvrez le menu de configuration :</p>
+<div class="code-block-wrapper">
+  <button class="copy-btn" aria-label="Copier la commande">Copier</button>
+  <pre><code class="language-bash">make menuconfig</code></pre>
+</div>
+<p class="text-gray-700 leading-relaxed mb-3">Dans <strong>System configuration</strong>, modifiez :</p>
+<div class="overflow-x-auto my-4"><table class="w-full text-sm text-left border border-gray-200">
+<thead class="bg-gray-100 text-gray-700">
+<tr class="header">
+<th scope="col" class="px-3 py-2">Option</th>
+<th scope="col" class="px-3 py-2">Nouvelle valeur</th>
+</tr>
+</thead>
+<tbody class="text-gray-700">
+<tr class="odd">
+<td class="px-3 py-2 align-top">System hostname</td>
+<td class="px-3 py-2 align-top"><code class="bg-gray-100 px-1.5 py-0.5 rounded text-sm">iam-&lt;votre nom&gt;</code></td>
+</tr>
+<tr class="even">
+<td class="px-3 py-2 align-top">System banner</td>
+<td class="px-3 py-2 align-top"><code class="bg-gray-100 px-1.5 py-0.5 rounded text-sm">Bienvenue sur l'OS de &lt;votre nom&gt;</code></td>
+</tr>
+<tr class="odd">
+<td class="px-3 py-2 align-top">Root password</td>
+<td class="px-3 py-2 align-top">un mot de passe de votre choix</td>
+</tr>
+</tbody>
+</table></div>
+<p class="text-gray-700 leading-relaxed mb-3">Sauvegardez (<code class="bg-gray-100 px-1.5 py-0.5 rounded text-sm">Save</code>) et quittez (<code class="bg-gray-100 px-1.5 py-0.5 rounded text-sm">Exit</code>).</p>
+
+</div>
+</section>
+
+<section id="step-12" class="step-panel" data-title="Étape 5 — ajouter un service au démarrage">
+<div class="md-card p-6">
+<h3 class="text-xl font-medium mb-3 flex items-center gap-2"><i class="fa-solid fa-terminal text-brand" aria-hidden="true"></i> Étape 5 — ajouter un service au démarrage</h3>
+<p class="text-gray-700 leading-relaxed mb-3">Un « overlay » est un dossier dont le contenu est copié tel quel dans le rootfs. Créez-en un, avec un script de démarrage :</p>
+<div class="code-block-wrapper">
+  <button class="copy-btn" aria-label="Copier la commande">Copier</button>
+  <pre><code class="language-bash">mkdir -p ~/buildroot/overlay-iam/etc/init.d
+nano ~/buildroot/overlay-iam/etc/init.d/S99bonjour</code></pre>
+</div>
+<p class="text-gray-700 leading-relaxed mb-3">Contenu du fichier :</p>
+<div class="code-block-wrapper">
+  <button class="copy-btn" aria-label="Copier la commande">Copier</button>
+  <pre><code class="language-bash">#!/bin/sh
+case &quot;$1&quot; in
+  start)
+    echo &quot;[S99bonjour] Système prêt après $(cut -d&#39; &#39; -f1 /proc/uptime) s&quot;
+    ;;
+esac</code></pre>
+</div>
+<p class="text-gray-700 leading-relaxed mb-3">Rendez-le exécutable :</p>
+<div class="code-block-wrapper">
+  <button class="copy-btn" aria-label="Copier la commande">Copier</button>
+  <pre><code class="language-bash">chmod +x ~/buildroot/overlay-iam/etc/init.d/S99bonjour</code></pre>
+</div>
+<p class="text-gray-700 leading-relaxed mb-3">Déclarez l'overlay : <code class="bg-gray-100 px-1.5 py-0.5 rounded text-sm">make menuconfig</code> &gt; <strong>System configuration</strong> &gt; <strong>Root filesystem overlay directories</strong>, et tapez <code class="bg-gray-100 px-1.5 py-0.5 rounded text-sm">$(TOPDIR)/overlay-iam</code>. Sauvegardez.</p>
+
+</div>
+</section>
+
+<section id="step-13" class="step-panel" data-title="Étape 6 — reconstruire et vérifier">
+<div class="md-card p-6">
+<h3 class="text-xl font-medium mb-3 flex items-center gap-2"><i class="fa-solid fa-terminal text-brand" aria-hidden="true"></i> Étape 6 — reconstruire et vérifier</h3>
+<div class="code-block-wrapper">
+  <button class="copy-btn" aria-label="Copier la commande">Copier</button>
+  <pre><code class="language-bash">make
+./output/images/start-qemu.sh</code></pre>
+</div>
+<p class="text-gray-700 leading-relaxed mb-3">Cette fois, la reconstruction ne prend que quelques minutes : Buildroot ne recompile que ce qui a changé.</p>
+<p class="text-gray-700 leading-relaxed mb-3"><strong>Point de contrôle 3 :</strong> au démarrage, vous voyez votre bannière, votre nom d'hôte dans le prompt, et la ligne <code class="bg-gray-100 px-1.5 py-0.5 rounded text-sm">[S99bonjour] Système prêt après ... s</code>. Le mot de passe est demandé. Faites une capture d'écran.</p>
+
+</div>
+</section>
+
+<section id="step-14" class="step-panel" data-title="Étape 7 — mesurer">
+<div class="md-card p-6">
+<h3 class="text-xl font-medium mb-3 flex items-center gap-2"><i class="fa-solid fa-terminal text-brand" aria-hidden="true"></i> Étape 7 — mesurer</h3>
+<p class="text-gray-700 leading-relaxed mb-3">Dans le système démarré :</p>
+<div class="code-block-wrapper">
+  <button class="copy-btn" aria-label="Copier la commande">Copier</button>
+  <pre><code class="language-bash">cat /proc/uptime
+ps | wc -l</code></pre>
+</div>
+<p class="text-gray-700 leading-relaxed mb-3">(<code class="bg-gray-100 px-1.5 py-0.5 rounded text-sm">/proc/uptime</code> donne le temps écoulé depuis le démarrage du noyau, en secondes. Les messages de <code class="bg-gray-100 px-1.5 py-0.5 rounded text-sm">dmesg</code> n'ont pas d'horodatage dans cette configuration : on l'activera au codelab 3.)</p>
+<p class="text-gray-700 leading-relaxed mb-3">Sur le PC :</p>
+<div class="code-block-wrapper">
+  <button class="copy-btn" aria-label="Copier la commande">Copier</button>
+  <pre><code class="language-bash">ls -lh output/images/Image output/images/rootfs.ext4
+du -sh output/target</code></pre>
+</div>
+<p class="text-gray-700 leading-relaxed mb-3">Remplissez ce tableau dans votre compte rendu :</p>
+<div class="overflow-x-auto my-4"><table class="w-full text-sm text-left border border-gray-200">
+<thead class="bg-gray-100 text-gray-700">
+<tr class="header">
+<th scope="col" class="px-3 py-2">Mesure</th>
+<th scope="col" class="px-3 py-2">Votre valeur</th>
+</tr>
+</thead>
+<tbody class="text-gray-700">
+<tr class="odd">
+<td class="px-3 py-2 align-top">Taille du noyau (<code class="bg-gray-100 px-1.5 py-0.5 rounded text-sm">Image</code>)</td>
+<td class="px-3 py-2 align-top"></td>
+</tr>
+<tr class="even">
+<td class="px-3 py-2 align-top">Taille du rootfs (<code class="bg-gray-100 px-1.5 py-0.5 rounded text-sm">output/target</code>)</td>
+<td class="px-3 py-2 align-top"></td>
+</tr>
+<tr class="odd">
+<td class="px-3 py-2 align-top">Temps affiché par S99bonjour</td>
+<td class="px-3 py-2 align-top"></td>
+</tr>
+<tr class="even">
+<td class="px-3 py-2 align-top">Nombre de processus après connexion (<code class="bg-gray-100 px-1.5 py-0.5 rounded text-sm">ps | wc -l</code>)</td>
+<td class="px-3 py-2 align-top"></td>
+</tr>
+</tbody>
+</table></div>
+<p class="text-gray-700 leading-relaxed mb-3">Pour comparaison : une image système Android pèse plusieurs gigaoctets et démarre en 20 à 60 secondes.</p>
+
+</div>
+</section>
+
+<section id="step-15" class="step-panel" data-title="Dépannage">
+<div class="md-card p-6">
+<h3 class="text-xl font-medium mb-3 flex items-center gap-2"><i class="fa-solid fa-wrench text-brand" aria-hidden="true"></i> Dépannage</h3>
+<div class="overflow-x-auto my-4"><table class="w-full text-sm text-left border border-gray-200">
+<thead class="bg-gray-100 text-gray-700">
+<tr class="header">
+<th scope="col" class="px-3 py-2">Problème</th>
+<th scope="col" class="px-3 py-2">Solution</th>
+</tr>
+</thead>
+<tbody class="text-gray-700">
+<tr class="odd">
+<td class="px-3 py-2 align-top"><code class="bg-gray-100 px-1.5 py-0.5 rounded text-sm">start-qemu.sh: No such file or directory</code></td>
+<td class="px-3 py-2 align-top">La compilation n'est pas terminée. Relancez <code class="bg-gray-100 px-1.5 py-0.5 rounded text-sm">make</code> et lisez la dernière erreur</td>
+</tr>
+<tr class="even">
+<td class="px-3 py-2 align-top">Le terminal ne répond plus après le démarrage</td>
+<td class="px-3 py-2 align-top">Appuyez sur Entrée. Pour quitter : <code class="bg-gray-100 px-1.5 py-0.5 rounded text-sm">Ctrl+A</code> puis <code class="bg-gray-100 px-1.5 py-0.5 rounded text-sm">X</code></td>
+</tr>
+<tr class="odd">
+<td class="px-3 py-2 align-top">S99bonjour ne s'affiche pas</td>
+<td class="px-3 py-2 align-top">Vérifiez le <code class="bg-gray-100 px-1.5 py-0.5 rounded text-sm">chmod +x</code> et le nom du fichier, qui doit commencer par <code class="bg-gray-100 px-1.5 py-0.5 rounded text-sm">S</code></td>
+</tr>
+<tr class="even">
+<td class="px-3 py-2 align-top">La bannière n'a pas changé</td>
+<td class="px-3 py-2 align-top">Vous n'avez pas sauvegardé dans <code class="bg-gray-100 px-1.5 py-0.5 rounded text-sm">menuconfig</code>, ou <code class="bg-gray-100 px-1.5 py-0.5 rounded text-sm">make</code> n'a pas été relancé</td>
+</tr>
+<tr class="odd">
+<td class="px-3 py-2 align-top"><code class="bg-gray-100 px-1.5 py-0.5 rounded text-sm">Your PATH contains spaces</code> (WSL2)</td>
+<td class="px-3 py-2 align-top">Refaites l'étape 4 de la fiche d'installation</td>
+</tr>
+</tbody>
+</table></div>
+
+</div>
+</section>
+
+<section id="step-16" class="step-panel" data-title="Livrable">
+<div class="md-card p-6">
+<h3 class="text-xl font-medium mb-3 flex items-center gap-2"><i class="fa-solid fa-box-archive text-brand" aria-hidden="true"></i> Rendu (jeudi 14/01, 23h59)</h3>
+<p class="text-gray-700 leading-relaxed mb-3">Un fichier PDF nommé <code class="bg-gray-100 px-1.5 py-0.5 rounded text-sm">CL1_&lt;Nom&gt;_&lt;Prénom&gt;.pdf</code>, contenant :</p>
+<ol type="1">
+<li>Les réponses au quiz de la partie A.</li>
+<li>Les sorties de l'étape 2, avec une phrase d'explication pour chacune.</li>
+<li>Les captures des points de contrôle 1 et 3.</li>
+<li>Le tableau de mesures de l'étape 7.</li>
+<li><strong>Réflexion (10 lignes maximum) :</strong> comparez votre système à Android. Quelles couches de l'architecture de la partie A.2 sont présentes dans votre système, et lesquelles manquent ?</li>
+</ol>
+<h2 id="barème-20">Barème (/20)</h2>
+<div class="overflow-x-auto my-4"><table class="w-full text-sm text-left border border-gray-200">
+<thead class="bg-gray-100 text-gray-700">
+<tr class="header">
+<th scope="col" class="px-3 py-2">Critère</th>
+<th scope="col" class="px-3 py-2">Points</th>
+</tr>
+</thead>
+<tbody class="text-gray-700">
+<tr class="odd">
+<td class="px-3 py-2 align-top">Quiz (8 questions)</td>
+<td class="px-3 py-2 align-top">6</td>
+</tr>
+<tr class="even">
+<td class="px-3 py-2 align-top">Exploration expliquée (étape 2)</td>
+<td class="px-3 py-2 align-top">3</td>
+</tr>
+<tr class="odd">
+<td class="px-3 py-2 align-top">Personnalisation fonctionnelle (captures, bannière, nom, mot de passe)</td>
+<td class="px-3 py-2 align-top">4</td>
+</tr>
+<tr class="even">
+<td class="px-3 py-2 align-top">Service S99bonjour qui s'exécute au démarrage</td>
+<td class="px-3 py-2 align-top">3</td>
+</tr>
+<tr class="odd">
+<td class="px-3 py-2 align-top">Tableau de mesures complet et cohérent</td>
+<td class="px-3 py-2 align-top">2</td>
+</tr>
+<tr class="even">
+<td class="px-3 py-2 align-top">Réflexion</td>
+<td class="px-3 py-2 align-top">2</td>
+</tr>
+</tbody>
+</table></div>
+
+</div>
+</section>
+</div>
+    </main>
+  </div>
+</div>
+
+<!-- Prism core + autoloader (pinned 1.29.0) -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-core.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/plugins/autoloader/prism-autoloader.min.js"></script>
+<script>
+  Prism.plugins.autoloader.languages_path = 'https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/';
+</script>
+
+<!-- Navigation JavaScript - do not modify when authoring a session -->
+<script>
+(function () {
+  'use strict';
+
+  var panels = Array.prototype.slice.call(document.querySelectorAll('.step-panel'));
+  var stepIds = panels.map(function (p) { return p.id; });
+  var sidebarLinks = Array.prototype.slice.call(document.querySelectorAll('.step-link'));
+  var titleEl = document.getElementById('current-step-title');
+  var prevBtn = document.getElementById('prev-step');
+  var nextBtn = document.getElementById('next-step');
+  var progressBar = document.getElementById('progress-bar');
+  var sidebar = document.getElementById('sidebar');
+  var sidebarOverlay = document.getElementById('sidebar-overlay');
+  var sidebarToggle = document.getElementById('sidebar-toggle');
+
+  var storageKey = 'codelab-progress:' + window.location.pathname;
+
+  function loadCompleted() {
+    try {
+      var raw = window.localStorage.getItem(storageKey);
+      return raw ? JSON.parse(raw) : [];
+    } catch (e) {
+      return [];
+    }
+  }
+
+  function saveCompleted(list) {
+    try {
+      window.localStorage.setItem(storageKey, JSON.stringify(list));
+    } catch (e) {
+      /* localStorage unavailable: navigation still works without persistence */
+    }
+  }
+
+  var completed = loadCompleted();
+
+  function indexOfStep(id) {
+    var idx = stepIds.indexOf(id);
+    return idx === -1 ? 0 : idx;
+  }
+
+  function markCompleted(idx) {
+    var id = stepIds[idx];
+    if (completed.indexOf(id) === -1) {
+      completed.push(id);
+      saveCompleted(completed);
+    }
+  }
+
+  function updateSidebarState(activeId) {
+    sidebarLinks.forEach(function (link) {
+      var id = link.getAttribute('data-step');
+      link.classList.toggle('is-active', id === activeId);
+      link.classList.toggle('is-completed', completed.indexOf(id) !== -1 && id !== activeId);
+    });
+  }
+
+  function closeMobileSidebar() {
+    if (sidebar) sidebar.classList.remove('is-open');
+    if (sidebarOverlay) sidebarOverlay.classList.remove('is-open');
+  }
+
+  function showStep(idx, options) {
+    options = options || {};
+    if (idx < 0) idx = 0;
+    if (idx > panels.length - 1) idx = panels.length - 1;
+
+    var id = stepIds[idx];
+
+    panels.forEach(function (panel, i) {
+      panel.classList.toggle('is-active', i === idx);
+    });
+
+    if (titleEl) {
+      titleEl.textContent = panels[idx].getAttribute('data-title') || panels[idx].id;
+    }
+
+    if (prevBtn) prevBtn.disabled = idx === 0;
+    if (nextBtn) nextBtn.disabled = idx === panels.length - 1;
+
+    if (progressBar) {
+      var pct = ((idx + 1) / panels.length) * 100;
+      progressBar.style.width = pct + '%';
+    }
+
+    if (idx > 0) {
+      for (var i = 0; i < idx; i++) {
+        markCompleted(i);
+      }
+    }
+
+    updateSidebarState(id);
+
+    if (!options.skipHash) {
+      if (history.replaceState) {
+        history.replaceState(null, '', '#' + id);
+      } else {
+        window.location.hash = id;
+      }
+    }
+
+    document.getElementById('content').scrollTop = 0;
+    closeMobileSidebar();
+  }
+
+  function currentIndex() {
+    var hash = window.location.hash.replace('#', '');
+    return indexOfStep(hash);
+  }
+
+  // Sidebar links: native anchor navigation updates location.hash, which
+  // fires 'hashchange'; we just react to that in one place.
+  window.addEventListener('hashchange', function () {
+    showStep(currentIndex(), { skipHash: true });
+  });
+
+  if (prevBtn) {
+    prevBtn.addEventListener('click', function () {
+      showStep(currentIndex() - 1);
+    });
+  }
+
+  if (nextBtn) {
+    nextBtn.addEventListener('click', function () {
+      showStep(currentIndex() + 1);
+    });
+  }
+
+  document.addEventListener('keydown', function (e) {
+    var tag = (e.target && e.target.tagName) || '';
+    if (tag === 'INPUT' || tag === 'TEXTAREA') return;
+
+    if (e.key === 'ArrowLeft') {
+      showStep(currentIndex() - 1);
+    } else if (e.key === 'ArrowRight') {
+      showStep(currentIndex() + 1);
+    }
+  });
+
+  if (sidebarToggle) {
+    sidebarToggle.addEventListener('click', function () {
+      sidebar.classList.add('is-open');
+      sidebarOverlay.classList.add('is-open');
+    });
+  }
+  if (sidebarOverlay) {
+    sidebarOverlay.addEventListener('click', closeMobileSidebar);
+  }
+
+  // Copy-to-clipboard for every code block.
+  Array.prototype.slice.call(document.querySelectorAll('.copy-btn')).forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var wrapper = btn.closest('.code-block-wrapper');
+      var codeEl = wrapper ? wrapper.querySelector('code') : null;
+      if (!codeEl) return;
+
+      var text = codeEl.textContent;
+      var done = function () {
+        var original = btn.textContent;
+        btn.textContent = 'Copié';
+        btn.classList.add('copied');
+        setTimeout(function () {
+          btn.textContent = original;
+          btn.classList.remove('copied');
+        }, 2000);
+      };
+
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(done).catch(function () {
+          fallbackCopy(text);
+          done();
+        });
+      } else {
+        fallbackCopy(text);
+        done();
+      }
+    });
+  });
+
+  function fallbackCopy(text) {
+    var ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.focus();
+    ta.select();
+    try { document.execCommand('copy'); } catch (e) { /* ignore */ }
+    document.body.removeChild(ta);
+  }
+
+  // Initial render.
+  showStep(currentIndex(), { skipHash: true });
+  if (window.location.hash) {
+    // Normalize the hash (e.g. redirect #foo -> #step-1 if invalid).
+    history.replaceState(null, '', '#' + stepIds[currentIndex()]);
+  }
+
+  if (window.Prism) {
+    Prism.highlightAll();
+  }
+})();
+</script>
+
+<!-- Quiz reset buttons - do not modify when authoring a session.
+     Runs before the quiz script, which binds the actual reset to [data-quiz-reset]. -->
+<script>
+(function () {
+  'use strict';
+
+  if (!document.querySelector('.quiz-question')) return;
+
+  var IDLE = 'Réinitialiser les quiz';
+  var ARMED = 'Cliquez encore pour effacer les réponses';
+
+  Array.prototype.slice.call(document.querySelectorAll('[data-quiz-score]')).forEach(function (score) {
+    var line = score.parentElement;
+    if (!line || !line.parentElement) return;
+
+    var row = document.createElement('div');
+    row.className = 'quiz-score-row';
+    line.parentElement.insertBefore(row, line);
+    row.appendChild(line);
+
+    var btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'quiz-reset-btn';
+    btn.setAttribute('data-quiz-reset', '');
+    btn.innerHTML = '<i class="fa-solid fa-rotate-left" aria-hidden="true"></i> <span aria-live="polite">' + IDLE + '</span>';
+    row.appendChild(btn);
+
+    var label = btn.querySelector('span');
+    var timer = null;
+
+    function disarm() {
+      window.clearTimeout(timer);
+      btn.removeAttribute('data-armed');
+      label.textContent = IDLE;
+    }
+
+    // First click arms the button; the second click reaches the quiz script, which resets.
+    btn.addEventListener('click', function (event) {
+      if (btn.getAttribute('data-armed') === 'true') return;
+      event.stopImmediatePropagation();
+      btn.setAttribute('data-armed', 'true');
+      label.textContent = ARMED;
+      timer = window.setTimeout(disarm, 5000);
+    });
+    btn.addEventListener('blur', disarm);
+  });
+})();
+</script>
+
+<!-- Quiz JavaScript - do not modify when authoring a session -->
+<script>
+(function () {
+  'use strict';
+
+  var questions = Array.prototype.slice.call(document.querySelectorAll('.quiz-question'));
+  if (!questions.length) return;
+
+  var storageKey = 'codelab-quiz:' + window.location.pathname;
+
+  function loadState() {
+    try {
+      var raw = window.localStorage.getItem(storageKey);
+      return raw ? JSON.parse(raw) : {};
+    } catch (e) {
+      return {};
+    }
+  }
+
+  function saveState(state) {
+    try {
+      window.localStorage.setItem(storageKey, JSON.stringify(state));
+    } catch (e) {
+      /* localStorage unavailable: the quiz still works without persistence */
+    }
+  }
+
+  var state = loadState();
+
+  function updateScores() {
+    var firstTry = 0;
+    questions.forEach(function (question) {
+      var entry = state[question.id];
+      if (entry && entry.done && entry.tries === 1) firstTry++;
+    });
+    Array.prototype.slice.call(document.querySelectorAll('[data-quiz-score]')).forEach(function (el) {
+      el.textContent = firstTry + ' / ' + questions.length;
+    });
+  }
+
+  questions.forEach(function (question) {
+    var options = Array.prototype.slice.call(question.querySelectorAll('.quiz-option'));
+    var feedback = question.querySelector('.quiz-feedback');
+    var explain = question.querySelector('.quiz-explain');
+    var answer = question.getAttribute('data-answer');
+
+    function showFeedback(text) {
+      if (!feedback) return;
+      feedback.textContent = text;
+      feedback.hidden = false;
+    }
+
+    function finish() {
+      options.forEach(function (option) {
+        option.disabled = true;
+        if (option.getAttribute('data-option') === answer) {
+          option.classList.add('is-correct');
+        }
+      });
+      if (explain) explain.hidden = false;
+    }
+
+    if (state[question.id] && state[question.id].done) {
+      finish();
+      showFeedback('Bonne réponse.');
+    }
+
+    options.forEach(function (option) {
+      option.addEventListener('click', function () {
+        var entry = state[question.id] || { tries: 0, done: false };
+        if (entry.done) return;
+
+        entry.tries += 1;
+
+        if (option.getAttribute('data-option') === answer) {
+          entry.done = true;
+          showFeedback(entry.tries === 1 ? 'Bonne réponse du premier coup.' : 'Bonne réponse.');
+          finish();
+        } else {
+          option.classList.add('is-wrong');
+          option.disabled = true;
+          showFeedback('Pas encore. Relisez la question et réessayez.');
+        }
+
+        state[question.id] = entry;
+        saveState(state);
+        updateScores();
+      });
+    });
+  });
+
+  Array.prototype.slice.call(document.querySelectorAll('[data-quiz-reset]')).forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      state = {};
+      saveState(state);
+      window.location.reload();
+    });
+  });
+
+  updateScores();
+})();
+</script>
+
+<!-- Theme JavaScript - do not modify when authoring a session -->
+<script>
+(function () {
+  'use strict';
+
+  var btn = document.getElementById('theme-toggle');
+  if (!btn) return;
+
+  var root = document.documentElement;
+  var order = ['auto', 'light', 'dark'];
+  var labels = { auto: 'automatique', light: 'clair', dark: 'sombre' };
+  var icons = { auto: 'fa-circle-half-stroke', light: 'fa-sun', dark: 'fa-moon' };
+
+  function current() {
+    var theme = root.getAttribute('data-theme');
+    return theme === 'light' || theme === 'dark' ? theme : 'auto';
+  }
+
+  function apply(theme) {
+    if (theme === 'auto') {
+      root.removeAttribute('data-theme');
+    } else {
+      root.setAttribute('data-theme', theme);
+    }
+    try {
+      if (theme === 'auto') {
+        localStorage.removeItem('codelab-theme');
+      } else {
+        localStorage.setItem('codelab-theme', theme);
+      }
+    } catch (e) {
+      /* storage unavailable: the choice lasts until the page is reloaded */
+    }
+    var next = order[(order.indexOf(theme) + 1) % order.length];
+    btn.querySelector('i').className = 'fa-solid ' + icons[theme];
+    btn.setAttribute('aria-label', 'Thème ' + labels[theme] + '. Passer au thème ' + labels[next]);
+    btn.title = 'Thème : ' + labels[theme];
+  }
+
+  btn.addEventListener('click', function () {
+    apply(order[(order.indexOf(current()) + 1) % order.length]);
+  });
+
+  apply(current());
+})();
+</script>
+
+<!-- Sidebar JavaScript - do not modify when authoring a session -->
+<script>
+(function () {
+  'use strict';
+
+  var btn = document.getElementById('sidebar-collapse');
+  if (!btn) return;
+
+  var root = document.documentElement;
+
+  function apply(collapsed) {
+    root.classList.toggle('sidebar-collapsed', collapsed);
+    var label = collapsed ? 'Afficher le menu des étapes' : 'Masquer le menu des étapes';
+    btn.setAttribute('aria-expanded', collapsed ? 'false' : 'true');
+    btn.setAttribute('aria-label', label);
+    btn.title = label;
+  }
+
+  btn.addEventListener('click', function () {
+    var collapsed = !root.classList.contains('sidebar-collapsed');
+    apply(collapsed);
+    try {
+      if (collapsed) {
+        localStorage.setItem('codelab-sidebar', 'collapsed');
+      } else {
+        localStorage.removeItem('codelab-sidebar');
+      }
+    } catch (e) {
+      /* storage unavailable: the choice lasts until the page is reloaded */
+    }
+  });
+
+  apply(root.classList.contains('sidebar-collapsed'));
+})();
+</script>
+
+</body>
+</html>

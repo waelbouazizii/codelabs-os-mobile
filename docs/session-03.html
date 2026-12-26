@@ -1,0 +1,1781 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="icon" href="data:,">
+<title>Session 03 - Noyau sur mesure et gestion de la mémoire - IAM1 Systèmes d'exploitation mobiles</title>
+
+<!-- Tailwind Play CDN -->
+<script src="https://cdn.tailwindcss.com"></script>
+
+<!-- Google Fonts: Roboto -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
+
+<!-- Font Awesome 6.4.0 (pinned) -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+<!-- Prism 1.29.0 (pinned): core theme, language components load on demand via autoloader -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism-tomorrow.min.css">
+
+<script>
+  tailwind.config = {
+    theme: {
+      extend: {
+        fontFamily: {
+          sans: ['Roboto', 'sans-serif'],
+        },
+        colors: {
+          white: 'rgb(var(--c-white) / <alpha-value>)',
+          sidebar: {
+            DEFAULT: 'rgb(var(--c-sidebar) / <alpha-value>)',
+            hover: 'rgb(var(--c-sidebar-hover) / <alpha-value>)',
+          },
+          brand: {
+            DEFAULT: 'rgb(var(--c-brand) / <alpha-value>)',
+            dark: 'rgb(var(--c-brand-dark) / <alpha-value>)',
+          },
+          gray: {
+            50: 'rgb(var(--gray-50) / <alpha-value>)',
+            100: 'rgb(var(--gray-100) / <alpha-value>)',
+            200: 'rgb(var(--gray-200) / <alpha-value>)',
+            300: 'rgb(var(--gray-300) / <alpha-value>)',
+            400: 'rgb(var(--gray-400) / <alpha-value>)',
+            500: 'rgb(var(--gray-500) / <alpha-value>)',
+            600: 'rgb(var(--gray-600) / <alpha-value>)',
+            700: 'rgb(var(--gray-700) / <alpha-value>)',
+            800: 'rgb(var(--gray-800) / <alpha-value>)',
+            900: 'rgb(var(--gray-900) / <alpha-value>)',
+          },
+          blue: {
+            50: 'rgb(var(--blue-50) / <alpha-value>)',
+            100: 'rgb(var(--blue-100) / <alpha-value>)',
+            200: 'rgb(var(--blue-200) / <alpha-value>)',
+            300: 'rgb(var(--blue-300) / <alpha-value>)',
+            400: 'rgb(var(--blue-400) / <alpha-value>)',
+            500: 'rgb(var(--blue-500) / <alpha-value>)',
+            600: 'rgb(var(--blue-600) / <alpha-value>)',
+            700: 'rgb(var(--blue-700) / <alpha-value>)',
+            800: 'rgb(var(--blue-800) / <alpha-value>)',
+            900: 'rgb(var(--blue-900) / <alpha-value>)',
+          },
+          indigo: {
+            50: 'rgb(var(--indigo-50) / <alpha-value>)',
+            100: 'rgb(var(--indigo-100) / <alpha-value>)',
+            200: 'rgb(var(--indigo-200) / <alpha-value>)',
+            300: 'rgb(var(--indigo-300) / <alpha-value>)',
+            400: 'rgb(var(--indigo-400) / <alpha-value>)',
+            500: 'rgb(var(--indigo-500) / <alpha-value>)',
+            600: 'rgb(var(--indigo-600) / <alpha-value>)',
+            700: 'rgb(var(--indigo-700) / <alpha-value>)',
+            800: 'rgb(var(--indigo-800) / <alpha-value>)',
+            900: 'rgb(var(--indigo-900) / <alpha-value>)',
+          },
+          rose: {
+            50: 'rgb(var(--rose-50) / <alpha-value>)',
+            100: 'rgb(var(--rose-100) / <alpha-value>)',
+            200: 'rgb(var(--rose-200) / <alpha-value>)',
+            300: 'rgb(var(--rose-300) / <alpha-value>)',
+            400: 'rgb(var(--rose-400) / <alpha-value>)',
+            500: 'rgb(var(--rose-500) / <alpha-value>)',
+            600: 'rgb(var(--rose-600) / <alpha-value>)',
+            700: 'rgb(var(--rose-700) / <alpha-value>)',
+            800: 'rgb(var(--rose-800) / <alpha-value>)',
+            900: 'rgb(var(--rose-900) / <alpha-value>)',
+          },
+          red: {
+            50: 'rgb(var(--red-50) / <alpha-value>)',
+            100: 'rgb(var(--red-100) / <alpha-value>)',
+            200: 'rgb(var(--red-200) / <alpha-value>)',
+            300: 'rgb(var(--red-300) / <alpha-value>)',
+            400: 'rgb(var(--red-400) / <alpha-value>)',
+            500: 'rgb(var(--red-500) / <alpha-value>)',
+            600: 'rgb(var(--red-600) / <alpha-value>)',
+            700: 'rgb(var(--red-700) / <alpha-value>)',
+            800: 'rgb(var(--red-800) / <alpha-value>)',
+            900: 'rgb(var(--red-900) / <alpha-value>)',
+          },
+          amber: {
+            50: 'rgb(var(--amber-50) / <alpha-value>)',
+            100: 'rgb(var(--amber-100) / <alpha-value>)',
+            200: 'rgb(var(--amber-200) / <alpha-value>)',
+            300: 'rgb(var(--amber-300) / <alpha-value>)',
+            400: 'rgb(var(--amber-400) / <alpha-value>)',
+            500: 'rgb(var(--amber-500) / <alpha-value>)',
+            600: 'rgb(var(--amber-600) / <alpha-value>)',
+            700: 'rgb(var(--amber-700) / <alpha-value>)',
+            800: 'rgb(var(--amber-800) / <alpha-value>)',
+            900: 'rgb(var(--amber-900) / <alpha-value>)',
+          },
+          green: {
+            50: 'rgb(var(--green-50) / <alpha-value>)',
+            100: 'rgb(var(--green-100) / <alpha-value>)',
+            200: 'rgb(var(--green-200) / <alpha-value>)',
+            300: 'rgb(var(--green-300) / <alpha-value>)',
+            400: 'rgb(var(--green-400) / <alpha-value>)',
+            500: 'rgb(var(--green-500) / <alpha-value>)',
+            600: 'rgb(var(--green-600) / <alpha-value>)',
+            700: 'rgb(var(--green-700) / <alpha-value>)',
+            800: 'rgb(var(--green-800) / <alpha-value>)',
+            900: 'rgb(var(--green-900) / <alpha-value>)',
+          },
+        },
+      },
+    },
+  };
+</script>
+
+<meta name="color-scheme" content="light dark">
+<!-- Sidebar: a collapsed menu (desktop only) is restored before the first paint -->
+<script>
+  (function () {
+    try {
+      if (localStorage.getItem('codelab-sidebar') === 'collapsed') {
+        document.documentElement.classList.add('sidebar-collapsed');
+      }
+    } catch (e) { /* storage unavailable: the menu stays open */ }
+  })();
+</script>
+<!-- Theme: a saved choice is applied before the first paint; otherwise the system theme is used -->
+<script>
+  (function () {
+    var theme = null;
+    try { theme = localStorage.getItem('codelab-theme'); } catch (e) { /* storage unavailable: follow the system */ }
+    if (theme === 'light' || theme === 'dark') {
+      document.documentElement.setAttribute('data-theme', theme);
+    }
+  })();
+</script>
+
+
+<style>
+  /* Theme tokens: light by default, dark when the system asks for it or the
+     theme button forces it. Values are "R G B" so Tailwind can add opacity. */
+  :root {
+    color-scheme: light;
+    --c-white: 255 255 255;
+    --c-ink: 31 36 48;
+    --c-brand: 7 112 147;
+    --c-brand-dark: 5 92 120;
+    --c-sidebar: 32 35 42;
+    --c-sidebar-hover: 44 49 60;
+    --gray-50: 249 250 251;
+    --gray-100: 243 244 246;
+    --gray-200: 229 231 235;
+    --gray-300: 209 213 219;
+    --gray-400: 156 163 175;
+    --gray-500: 107 114 128;
+    --gray-600: 75 85 99;
+    --gray-700: 55 65 81;
+    --gray-800: 31 41 55;
+    --gray-900: 17 24 39;
+    --blue-50: 239 246 255;
+    --blue-100: 219 234 254;
+    --blue-200: 191 219 254;
+    --blue-300: 147 197 253;
+    --blue-400: 96 165 250;
+    --blue-500: 59 130 246;
+    --blue-600: 37 99 235;
+    --blue-700: 29 78 216;
+    --blue-800: 30 64 175;
+    --blue-900: 30 58 138;
+    --indigo-50: 238 242 255;
+    --indigo-100: 224 231 255;
+    --indigo-200: 199 210 254;
+    --indigo-300: 165 180 252;
+    --indigo-400: 129 140 248;
+    --indigo-500: 99 102 241;
+    --indigo-600: 79 70 229;
+    --indigo-700: 67 56 202;
+    --indigo-800: 55 48 163;
+    --indigo-900: 49 46 129;
+    --rose-50: 255 241 242;
+    --rose-100: 255 228 230;
+    --rose-200: 254 205 211;
+    --rose-300: 253 164 175;
+    --rose-400: 251 113 133;
+    --rose-500: 244 63 94;
+    --rose-600: 225 29 72;
+    --rose-700: 190 18 60;
+    --rose-800: 159 18 57;
+    --rose-900: 136 19 55;
+    --red-50: 254 242 242;
+    --red-100: 254 226 226;
+    --red-200: 254 202 202;
+    --red-300: 252 165 165;
+    --red-400: 248 113 113;
+    --red-500: 239 68 68;
+    --red-600: 220 38 38;
+    --red-700: 185 28 28;
+    --red-800: 153 27 27;
+    --red-900: 127 29 29;
+    --amber-50: 255 251 235;
+    --amber-100: 254 243 199;
+    --amber-200: 253 230 138;
+    --amber-300: 252 211 77;
+    --amber-400: 251 191 36;
+    --amber-500: 245 158 11;
+    --amber-600: 217 119 6;
+    --amber-700: 180 83 9;
+    --amber-800: 146 64 14;
+    --amber-900: 120 53 15;
+    --green-50: 240 253 244;
+    --green-100: 220 252 231;
+    --green-200: 187 247 208;
+    --green-300: 134 239 172;
+    --green-400: 74 222 128;
+    --green-500: 34 197 94;
+    --green-600: 22 163 74;
+    --green-700: 21 128 61;
+    --green-800: 22 101 52;
+    --green-900: 20 83 45;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      color-scheme: dark;
+      --c-white: 38 42 51;
+      --c-ink: 230 232 235;
+      --c-brand: 88 196 220;
+      --c-brand-dark: 125 211 230;
+      --c-sidebar: 22 24 29;
+      --c-sidebar-hover: 36 40 48;
+      --gray-50: 27 30 36;
+      --gray-100: 48 53 63;
+      --gray-200: 58 64 76;
+      --gray-300: 74 81 96;
+      --gray-400: 107 114 128;
+      --gray-500: 139 147 160;
+      --gray-600: 163 171 181;
+      --gray-700: 196 201 208;
+      --gray-800: 216 220 225;
+      --gray-900: 230 232 235;
+      --blue-50: 41 54 78;
+      --blue-100: 43 63 98;
+      --blue-200: 45 72 117;
+      --blue-300: 48 86 148;
+      --blue-400: 96 165 250;
+      --blue-500: 96 165 250;
+      --blue-600: 147 197 253;
+      --blue-700: 147 197 253;
+      --blue-800: 191 219 254;
+      --blue-900: 219 234 254;
+      --indigo-50: 47 50 78;
+      --indigo-100: 53 56 97;
+      --indigo-200: 59 62 116;
+      --indigo-300: 68 72 146;
+      --indigo-400: 129 140 248;
+      --indigo-500: 129 140 248;
+      --indigo-600: 165 180 252;
+      --indigo-700: 165 180 252;
+      --indigo-800: 199 210 254;
+      --indigo-900: 224 231 255;
+      --rose-50: 67 45 57;
+      --rose-100: 87 47 61;
+      --rose-200: 108 49 66;
+      --rose-300: 141 52 72;
+      --rose-400: 251 113 133;
+      --rose-500: 251 113 133;
+      --rose-600: 253 164 175;
+      --rose-700: 253 164 175;
+      --rose-800: 254 205 211;
+      --rose-900: 255 228 230;
+      --red-50: 66 46 53;
+      --red-100: 86 48 55;
+      --red-200: 106 51 57;
+      --red-300: 138 55 60;
+      --red-400: 248 113 113;
+      --red-500: 248 113 113;
+      --red-600: 252 165 165;
+      --red-700: 252 165 165;
+      --red-800: 254 202 202;
+      --red-900: 254 226 226;
+      --amber-50: 67 58 45;
+      --amber-100: 88 70 41;
+      --amber-200: 108 81 37;
+      --amber-300: 142 100 31;
+      --amber-400: 251 191 36;
+      --amber-500: 251 191 36;
+      --amber-600: 252 211 77;
+      --amber-700: 252 211 77;
+      --amber-800: 253 230 138;
+      --amber-900: 254 243 199;
+      --green-50: 37 64 57;
+      --green-100: 37 79 61;
+      --green-200: 37 95 66;
+      --green-300: 36 120 72;
+      --green-400: 74 222 128;
+      --green-500: 74 222 128;
+      --green-600: 134 239 172;
+      --green-700: 134 239 172;
+      --green-800: 187 247 208;
+      --green-900: 220 252 231;
+    }
+  }
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+    --c-white: 38 42 51;
+    --c-ink: 230 232 235;
+    --c-brand: 88 196 220;
+    --c-brand-dark: 125 211 230;
+    --c-sidebar: 22 24 29;
+    --c-sidebar-hover: 36 40 48;
+    --gray-50: 27 30 36;
+    --gray-100: 48 53 63;
+    --gray-200: 58 64 76;
+    --gray-300: 74 81 96;
+    --gray-400: 107 114 128;
+    --gray-500: 139 147 160;
+    --gray-600: 163 171 181;
+    --gray-700: 196 201 208;
+    --gray-800: 216 220 225;
+    --gray-900: 230 232 235;
+    --blue-50: 41 54 78;
+    --blue-100: 43 63 98;
+    --blue-200: 45 72 117;
+    --blue-300: 48 86 148;
+    --blue-400: 96 165 250;
+    --blue-500: 96 165 250;
+    --blue-600: 147 197 253;
+    --blue-700: 147 197 253;
+    --blue-800: 191 219 254;
+    --blue-900: 219 234 254;
+    --indigo-50: 47 50 78;
+    --indigo-100: 53 56 97;
+    --indigo-200: 59 62 116;
+    --indigo-300: 68 72 146;
+    --indigo-400: 129 140 248;
+    --indigo-500: 129 140 248;
+    --indigo-600: 165 180 252;
+    --indigo-700: 165 180 252;
+    --indigo-800: 199 210 254;
+    --indigo-900: 224 231 255;
+    --rose-50: 67 45 57;
+    --rose-100: 87 47 61;
+    --rose-200: 108 49 66;
+    --rose-300: 141 52 72;
+    --rose-400: 251 113 133;
+    --rose-500: 251 113 133;
+    --rose-600: 253 164 175;
+    --rose-700: 253 164 175;
+    --rose-800: 254 205 211;
+    --rose-900: 255 228 230;
+    --red-50: 66 46 53;
+    --red-100: 86 48 55;
+    --red-200: 106 51 57;
+    --red-300: 138 55 60;
+    --red-400: 248 113 113;
+    --red-500: 248 113 113;
+    --red-600: 252 165 165;
+    --red-700: 252 165 165;
+    --red-800: 254 202 202;
+    --red-900: 254 226 226;
+    --amber-50: 67 58 45;
+    --amber-100: 88 70 41;
+    --amber-200: 108 81 37;
+    --amber-300: 142 100 31;
+    --amber-400: 251 191 36;
+    --amber-500: 251 191 36;
+    --amber-600: 252 211 77;
+    --amber-700: 252 211 77;
+    --amber-800: 253 230 138;
+    --amber-900: 254 243 199;
+    --green-50: 37 64 57;
+    --green-100: 37 79 61;
+    --green-200: 37 95 66;
+    --green-300: 36 120 72;
+    --green-400: 74 222 128;
+    --green-500: 74 222 128;
+    --green-600: 134 239 172;
+    --green-700: 134 239 172;
+    --green-800: 187 247 208;
+    --green-900: 220 252 231;
+  }
+  /* Always-dark areas keep white text, light grays and the React cyan accent. */
+  #sidebar, .on-dark {
+    --c-white: 255 255 255;
+    --c-brand: 97 218 251;
+    --c-brand-dark: 88 196 220;
+    --gray-50: 249 250 251;
+    --gray-100: 243 244 246;
+    --gray-200: 229 231 235;
+    --gray-300: 209 213 219;
+    --gray-400: 156 163 175;
+    --gray-500: 156 163 175;
+    --gray-600: 75 85 99;
+    --gray-700: 55 65 81;
+    --gray-800: 31 41 55;
+    --gray-900: 17 24 39;
+  }
+
+  /* Inline SVG figures: their fixed colours follow the theme. */
+  svg [fill="#ffffff"] { fill: rgb(var(--c-white)); }
+  svg [fill="#1f2430"] { fill: rgb(var(--c-ink)); }
+  svg [stroke="#1f2430"] { stroke: rgb(var(--c-ink)); }
+  svg [fill="#374151"] { fill: rgb(var(--gray-700)); }
+  svg [fill="#f1f3f5"],
+  svg [fill="#f3f4f6"] { fill: rgb(var(--gray-100)); }
+  svg [stroke="#9ca3af"] { stroke: rgb(var(--gray-400)); }
+
+  html { scroll-behavior: smooth; }
+  body { font-family: 'Roboto', sans-serif; }
+
+  /* Sidebar */
+  #sidebar {
+    transition: transform 0.25s ease-in-out;
+  }
+  #sidebar::-webkit-scrollbar { width: 6px; }
+  #sidebar::-webkit-scrollbar-thumb { background: #3a4052; border-radius: 4px; }
+
+  .step-link { position: relative; }
+  .step-link.is-active {
+    background-color: rgba(97, 218, 251, 0.12);
+    border-left: 3px solid #61dafb;
+    color: #ffffff;
+  }
+  .step-link .step-marker {
+    width: 1.75rem;
+    height: 1.75rem;
+    flex-shrink: 0;
+  }
+  .step-link.is-completed .step-marker .marker-number { display: none; }
+  .step-link.is-completed .step-marker .marker-check { display: flex; }
+  .step-link .step-marker .marker-check { display: none; }
+
+  /* Progress bar */
+  #progress-track {
+    height: 4px;
+    background: rgb(var(--gray-200));
+  }
+  #progress-bar {
+    height: 4px;
+    background: linear-gradient(90deg, rgb(var(--c-brand)), #61dafb);
+    width: 0%;
+    transition: width 0.3s ease-in-out;
+  }
+
+  /* Step panels */
+  .step-panel { display: none; }
+  .step-panel.is-active { display: block; }
+
+  /* Content cards */
+  .md-card {
+    background: rgb(var(--c-white));
+    border-radius: 0.75rem;
+    box-shadow: 0 1px 2px rgba(15,23,42,0.05), 0 1px 3px rgba(15,23,42,0.06);
+    border: 1px solid rgb(var(--gray-200));
+  }
+
+  /* Code blocks + copy button */
+  .code-block-wrapper { position: relative; }
+  .code-block-wrapper pre[class*="language-"] {
+    margin: 0;
+    border: 1px solid rgb(var(--gray-200));
+    border-radius: 0.5rem;
+    max-height: 32rem;
+  }
+  .copy-btn {
+    position: absolute;
+    top: 0.5rem;
+    right: 0.5rem;
+    z-index: 10;
+    font-size: 0.75rem;
+    line-height: 1;
+    padding: 0.4rem 0.6rem;
+    border-radius: 0.375rem;
+    background: rgba(255,255,255,0.1);
+    color: #d4d4d4;
+    border: 1px solid rgba(255,255,255,0.15);
+    cursor: pointer;
+    transition: background 0.15s ease-in-out;
+  }
+  .copy-btn:hover { background: rgba(255,255,255,0.2); }
+  .copy-btn.copied { color: #4ade80; border-color: #4ade80; }
+
+  /* Desktop sidebar collapse (the mobile menu keeps its own overlay) */
+  @media (min-width: 768px) {
+    html.sidebar-collapsed #sidebar { display: none; }
+  }
+
+  /* Quiz reset button, added next to each score line */
+  .quiz-score-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem 1rem;
+  }
+  .quiz-reset-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.3rem 0.7rem;
+    font-size: 0.8125rem;
+    border: 1px solid rgb(var(--gray-300));
+    border-radius: 0.375rem;
+    background: rgb(var(--c-white));
+    color: rgb(var(--gray-600));
+    cursor: pointer;
+  }
+  .quiz-reset-btn:hover { background: rgb(var(--gray-50)); color: rgb(var(--gray-900)); }
+  .quiz-reset-btn:focus-visible { outline: 2px solid rgb(var(--c-brand)); outline-offset: 2px; }
+  .quiz-reset-btn[data-armed="true"] {
+    border-color: rgb(var(--rose-600));
+    background: rgb(var(--rose-50));
+    color: rgb(var(--rose-800));
+  }
+
+  /* Mobile sidebar */
+  @media (max-width: 767px) {
+    #sidebar {
+      position: fixed;
+      inset: 0 auto 0 0;
+      z-index: 40;
+      transform: translateX(-100%);
+      width: 85vw;
+      max-width: 20rem;
+    }
+    #sidebar.is-open { transform: translateX(0); }
+    #sidebar-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.5);
+      z-index: 30;
+    }
+    #sidebar-overlay.is-open { display: block; }
+  }
+
+  /* Quiz */
+  .quiz-option {
+    display: block;
+    width: 100%;
+    text-align: left;
+    padding: 0.6rem 0.9rem;
+    border: 1px solid rgb(var(--gray-300));
+    border-radius: 0.375rem;
+    background: rgb(var(--c-white));
+    color: inherit;
+    cursor: pointer;
+  }
+  .quiz-option:hover:not(:disabled) { background: rgb(var(--gray-50)); }
+  .quiz-option:focus-visible { outline: 2px solid rgb(var(--c-brand)); outline-offset: 2px; }
+  .quiz-option:disabled { cursor: default; }
+  .quiz-option.is-correct { border-color: rgb(var(--green-600)); background: rgb(var(--green-50)); }
+  .quiz-option.is-wrong { border-color: rgb(var(--rose-600)); background: rgb(var(--rose-50)); }
+</style>
+</head>
+<body class="bg-gray-50 text-gray-900 antialiased">
+
+<div class="flex h-screen overflow-hidden">
+
+  <!-- Mobile overlay -->
+  <div id="sidebar-overlay"></div>
+
+  <!-- Sidebar -->
+  <aside id="sidebar" class="bg-sidebar text-gray-300 w-72 flex-shrink-0 flex flex-col overflow-y-auto">
+    <div class="px-5 py-5 border-b border-white/10">
+      <p class="text-xs uppercase tracking-wide text-gray-400">IAM1 - Systèmes d'exploitation mobiles</p>
+      <h1 class="text-white font-medium text-base mt-1">Systèmes d'exploitation mobiles</h1>
+      <p class="text-xs text-gray-400 mt-1" id="sidebar-session-title">Session 03 - Noyau sur mesure et gestion de la mémoire</p>
+    </div>
+    <nav class="flex-1 py-2" aria-label="Étapes du codelab">
+      <ul id="step-nav-list">
+<li>
+<a href="#step-1" class="step-link flex items-center gap-3 px-5 py-3 hover:bg-sidebar-hover" data-step="step-1">
+<span class="step-marker rounded-full bg-white/10 flex items-center justify-center text-xs">
+<span class="marker-number">1</span>
+<i class="marker-check fa-solid fa-check items-center justify-center text-brand" aria-hidden="true"></i>
+</span>
+<span>Prérequis et objectifs</span>
+</a>
+</li>
+<li data-nav-section="cours" class="px-5 pt-4 pb-1 text-xs uppercase tracking-wide text-gray-500">Cours (08h30)</li>
+<li>
+<a href="#step-2" class="step-link flex items-center gap-3 px-5 py-3 hover:bg-sidebar-hover" data-step="step-2">
+<span class="step-marker rounded-full bg-white/10 flex items-center justify-center text-xs">
+<span class="marker-number">2</span>
+<i class="marker-check fa-solid fa-check items-center justify-center text-brand" aria-hidden="true"></i>
+</span>
+<span>Cours — La mémoire virtuelle</span>
+</a>
+</li>
+<li>
+<a href="#step-3" class="step-link flex items-center gap-3 px-5 py-3 hover:bg-sidebar-hover" data-step="step-3">
+<span class="step-marker rounded-full bg-white/10 flex items-center justify-center text-xs">
+<span class="marker-number">3</span>
+<i class="marker-check fa-solid fa-check items-center justify-center text-brand" aria-hidden="true"></i>
+</span>
+<span>Cours — Mesurer la mémoire d&#x27;un processus</span>
+</a>
+</li>
+<li>
+<a href="#step-4" class="step-link flex items-center gap-3 px-5 py-3 hover:bg-sidebar-hover" data-step="step-4">
+<span class="step-marker rounded-full bg-white/10 flex items-center justify-center text-xs">
+<span class="marker-number">4</span>
+<i class="marker-check fa-solid fa-check items-center justify-center text-brand" aria-hidden="true"></i>
+</span>
+<span>Cours — Pourquoi pas de swap sur un téléphone ?</span>
+</a>
+</li>
+<li>
+<a href="#step-5" class="step-link flex items-center gap-3 px-5 py-3 hover:bg-sidebar-hover" data-step="step-5">
+<span class="step-marker rounded-full bg-white/10 flex items-center justify-center text-xs">
+<span class="marker-number">5</span>
+<i class="marker-check fa-solid fa-check items-center justify-center text-brand" aria-hidden="true"></i>
+</span>
+<span>Cours — Quand la mémoire manque vraiment</span>
+</a>
+</li>
+<li>
+<a href="#step-6" class="step-link flex items-center gap-3 px-5 py-3 hover:bg-sidebar-hover" data-step="step-6">
+<span class="step-marker rounded-full bg-white/10 flex items-center justify-center text-xs">
+<span class="marker-number">6</span>
+<i class="marker-check fa-solid fa-check items-center justify-center text-brand" aria-hidden="true"></i>
+</span>
+<span>Cours — Configurer un noyau</span>
+</a>
+</li>
+<li>
+<a href="#step-7" class="step-link flex items-center gap-3 px-5 py-3 hover:bg-sidebar-hover" data-step="step-7">
+<span class="step-marker rounded-full bg-white/10 flex items-center justify-center text-xs">
+<span class="marker-number">7</span>
+<i class="marker-check fa-solid fa-check items-center justify-center text-brand" aria-hidden="true"></i>
+</span>
+<span>Cours — Quiz et questions</span>
+</a>
+</li>
+<li data-nav-section="atelier" class="px-5 pt-4 pb-1 text-xs uppercase tracking-wide text-gray-500">Atelier (10h10)</li>
+<li>
+<a href="#step-8" class="step-link flex items-center gap-3 px-5 py-3 hover:bg-sidebar-hover" data-step="step-8">
+<span class="step-marker rounded-full bg-white/10 flex items-center justify-center text-xs">
+<span class="marker-number">8</span>
+<i class="marker-check fa-solid fa-check items-center justify-center text-brand" aria-hidden="true"></i>
+</span>
+<span>Étape 1 — mesurer le point de départ</span>
+</a>
+</li>
+<li>
+<a href="#step-9" class="step-link flex items-center gap-3 px-5 py-3 hover:bg-sidebar-hover" data-step="step-9">
+<span class="step-marker rounded-full bg-white/10 flex items-center justify-center text-xs">
+<span class="marker-number">9</span>
+<i class="marker-check fa-solid fa-check items-center justify-center text-brand" aria-hidden="true"></i>
+</span>
+<span>Étape 2 — écrire un noyau sur mesure (à la maison)</span>
+</a>
+</li>
+<li>
+<a href="#step-10" class="step-link flex items-center gap-3 px-5 py-3 hover:bg-sidebar-hover" data-step="step-10">
+<span class="step-marker rounded-full bg-white/10 flex items-center justify-center text-xs">
+<span class="marker-number">10</span>
+<i class="marker-check fa-solid fa-check items-center justify-center text-brand" aria-hidden="true"></i>
+</span>
+<span>Étape 3 — mesurer le gain</span>
+</a>
+</li>
+<li>
+<a href="#step-11" class="step-link flex items-center gap-3 px-5 py-3 hover:bg-sidebar-hover" data-step="step-11">
+<span class="step-marker rounded-full bg-white/10 flex items-center justify-center text-xs">
+<span class="marker-number">11</span>
+<i class="marker-check fa-solid fa-check items-center justify-center text-brand" aria-hidden="true"></i>
+</span>
+<span>Étape 4 — provoquer une pénurie de mémoire</span>
+</a>
+</li>
+<li>
+<a href="#step-12" class="step-link flex items-center gap-3 px-5 py-3 hover:bg-sidebar-hover" data-step="step-12">
+<span class="step-marker rounded-full bg-white/10 flex items-center justify-center text-xs">
+<span class="marker-number">12</span>
+<i class="marker-check fa-solid fa-check items-center justify-center text-brand" aria-hidden="true"></i>
+</span>
+<span>Étape 5 — zRAM</span>
+</a>
+</li>
+<li>
+<a href="#step-13" class="step-link flex items-center gap-3 px-5 py-3 hover:bg-sidebar-hover" data-step="step-13">
+<span class="step-marker rounded-full bg-white/10 flex items-center justify-center text-xs">
+<span class="marker-number">13</span>
+<i class="marker-check fa-solid fa-check items-center justify-center text-brand" aria-hidden="true"></i>
+</span>
+<span>Étape 6 — la mémoire sous Android</span>
+</a>
+</li>
+<li>
+<a href="#step-14" class="step-link flex items-center gap-3 px-5 py-3 hover:bg-sidebar-hover" data-step="step-14">
+<span class="step-marker rounded-full bg-white/10 flex items-center justify-center text-xs">
+<span class="marker-number">14</span>
+<i class="marker-check fa-solid fa-check items-center justify-center text-brand" aria-hidden="true"></i>
+</span>
+<span>Dépannage</span>
+</a>
+</li>
+<li data-nav-section="fin" class="px-5 pt-4 pb-1 text-xs uppercase tracking-wide text-gray-500">Rendu</li>
+<li>
+<a href="#step-15" class="step-link flex items-center gap-3 px-5 py-3 hover:bg-sidebar-hover" data-step="step-15">
+<span class="step-marker rounded-full bg-white/10 flex items-center justify-center text-xs">
+<span class="marker-number">15</span>
+<i class="marker-check fa-solid fa-check items-center justify-center text-brand" aria-hidden="true"></i>
+</span>
+<span>Livrable</span>
+</a>
+</li>
+<li>
+<a href="#step-16" class="step-link flex items-center gap-3 px-5 py-3 hover:bg-sidebar-hover" data-step="step-16">
+<span class="step-marker rounded-full bg-white/10 flex items-center justify-center text-xs">
+<span class="marker-number">16</span>
+<i class="marker-check fa-solid fa-check items-center justify-center text-brand" aria-hidden="true"></i>
+</span>
+<span>Défi (bonus)</span>
+</a>
+</li>
+</ul>
+    </nav>
+    <div class="px-5 py-4 border-t border-white/10 text-xs text-gray-500">
+      <a href="index.html" class="hover:text-gray-300"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i> Retour au sommaire</a>
+    </div>
+  </aside>
+
+  <!-- Main column -->
+  <div class="flex-1 flex flex-col overflow-hidden">
+
+    <!-- Header -->
+    <header class="bg-white border-b border-gray-200 px-4 md:px-6 py-3 flex items-center gap-4">
+      <button id="sidebar-toggle" class="md:hidden text-gray-600 hover:text-gray-900" aria-label="Ouvrir le menu des étapes">
+        <i class="fa-solid fa-bars text-lg" aria-hidden="true"></i>
+      </button>
+      <button id="sidebar-collapse" type="button" class="hidden md:inline-flex items-center px-2.5 py-2 rounded-md border border-gray-300 text-gray-600 hover:bg-gray-100 text-sm" aria-label="Masquer le menu des étapes" aria-controls="sidebar" aria-expanded="true" title="Masquer le menu des étapes">
+        <i class="fa-solid fa-table-columns" aria-hidden="true"></i>
+      </button>
+      <div class="flex-1 min-w-0">
+        <p class="text-xs text-gray-500">Session 03 - IAM1 Systèmes d'exploitation mobiles</p>
+        <h2 id="current-step-title" class="font-medium text-gray-900 truncate">Prérequis et objectifs</h2>
+      </div>
+      <div class="flex items-center gap-2">
+        <button id="theme-toggle" type="button" class="px-2.5 py-2 rounded-md border border-gray-300 text-gray-600 hover:bg-gray-100 text-sm" aria-label="Thème automatique. Passer au thème clair" title="Thème : automatique">
+          <i class="fa-solid fa-circle-half-stroke" aria-hidden="true"></i>
+        </button>
+        <button id="prev-step" class="px-3 py-2 rounded-md border border-gray-300 text-gray-600 hover:bg-gray-100 disabled:opacity-40 disabled:cursor-not-allowed text-sm flex items-center gap-2" aria-label="Étape précédente">
+          <i class="fa-solid fa-chevron-left" aria-hidden="true"></i>
+          <span class="hidden sm:inline">Précédent</span>
+        </button>
+        <button id="next-step" class="px-3 py-2 rounded-md bg-brand text-white hover:bg-brand-dark disabled:opacity-40 disabled:cursor-not-allowed text-sm flex items-center gap-2" aria-label="Étape suivante">
+          <span class="hidden sm:inline">Suivant</span>
+          <i class="fa-solid fa-chevron-right" aria-hidden="true"></i>
+        </button>
+      </div>
+    </header>
+
+    <!-- Progress bar -->
+    <div id="progress-track" class="w-full">
+      <div id="progress-bar"></div>
+    </div>
+
+    <!-- Content -->
+    <main id="content" class="flex-1 overflow-y-auto">
+      <div class="max-w-4xl mx-auto px-4 md:px-6 py-8 space-y-6">
+<section id="step-1" class="step-panel is-active" data-title="Prérequis et objectifs">
+<div class="md-card p-6">
+<h3 class="text-xl font-medium mb-3 flex items-center gap-2"><i class="fa-solid fa-flag text-brand" aria-hidden="true"></i> Objectifs et organisation</h3>
+<p class="text-gray-700 leading-relaxed mb-3"><strong>Module :</strong> Systèmes d'exploitation mobiles, IAM 1 <strong>Séance :</strong> vendredi 22/01 (DS de 08h30 à 09h30, puis cours ; atelier 10h10, Labo 9) <strong>Durée estimée :</strong> 1 h de lecture + 3 h 30 de pratique <strong>Rendu :</strong> jeudi 28/01 avant 23h59</p>
+<p class="text-gray-700 leading-relaxed mb-3"><strong>Prérequis :</strong> les codelabs 1 et 2 sont terminés (noyau PREEMPT_RT, overlay <code class="bg-gray-100 px-1.5 py-0.5 rounded text-sm">overlay-iam</code>, fragment <code class="bg-gray-100 px-1.5 py-0.5 rounded text-sm">rt.fragment</code>). Android Studio est installé avec un émulateur (celui du cours React Native convient).</p>
+<div class="border-l-4 border-blue-500 bg-blue-50 p-4 rounded flex gap-3 my-4"><i class="fa-solid fa-circle-info text-blue-500 mt-1" aria-hidden="true"></i><div class="text-sm text-gray-800"><p class="text-gray-700 leading-relaxed mb-3"><strong>À lancer à la maison avant le 22/01 :</strong> l'étape 2 recompile le noyau (15 à 30 min).</p></div></div>
+
+</div>
+<div class="md-card p-6 mt-6">
+<h3 class="text-lg font-medium mb-3 flex items-center gap-2"><i class="fa-solid fa-circle-info text-brand" aria-hidden="true"></i> Ce que vous allez apprendre</h3>
+<ul class="list-disc pl-6 space-y-1 text-gray-700 mb-3">
+<li>Comment fonctionne la mémoire virtuelle, et pourquoi un téléphone n'a pas de swap sur disque.</li>
+<li>Ce que font zRAM, l'OOM killer de Linux et le LMKD d'Android quand la mémoire manque.</li>
+<li>Comment configurer un noyau pour un besoin précis, et ce que cela change en taille et en temps de démarrage.</li>
+</ul>
+
+</div>
+<div class="md-card p-6 mt-6">
+<h3 class="text-lg font-medium mb-3 flex items-center gap-2"><i class="fa-solid fa-circle-info text-brand" aria-hidden="true"></i> Ce que vous allez construire</h3>
+<p class="text-gray-700 leading-relaxed mb-3">Un noyau allégé et adapté à un appareil mobile : sans les pilotes inutiles, avec zRAM et les indicateurs de pression mémoire. Vous provoquerez une pénurie de mémoire, observerez l'OOM killer, puis verrez zRAM repousser la limite. Enfin, vous comparerez avec la façon dont Android classe et tue ses applications.</p>
+
+</div>
+</section>
+
+<section id="step-2" class="step-panel" data-title="Cours — La mémoire virtuelle">
+<div class="md-card p-6">
+<h3 class="text-xl font-medium mb-3 flex items-center gap-2"><i class="fa-solid fa-book-open text-brand" aria-hidden="true"></i> La mémoire virtuelle</h3>
+<p class="text-gray-700 leading-relaxed mb-3">Chaque processus croit disposer d'un grand espace d'adresses continu, rien que pour lui. C'est une illusion entretenue par le <strong>MMU</strong> (Memory Management Unit) du processeur et par le noyau :</p>
+<ul class="list-disc pl-6 space-y-1 text-gray-700 mb-3">
+<li>la mémoire est découpée en <strong>pages</strong> de 4 Ko ;</li>
+<li>une <strong>table des pages</strong> par processus associe chaque page virtuelle à une page physique (un « cadre ») en RAM, ou à rien ;</li>
+<li>quand un processus touche une page qui n'est pas en RAM, le MMU déclenche un <strong>défaut de page</strong>. Le noyau trouve alors un cadre libre, le remplit si nécessaire, met la table à jour et relance l'instruction.</li>
+</ul>
+<pre><code class="language-none">Processus A (virtuel)          RAM physique          Processus B (virtuel)
++------------+                +------------+         +------------+
+| code       |----+----------&gt;| code libc  |&lt;--------| code       |
+| tas        |--+ |           | tas de A   |    +----| tas        |
+| pile       |  +-|----------&gt;| ...        |    |    | pile       |
++------------+    |           | tas de B   |&lt;---+    +------------+
+                  |           +------------+
+     (le code de la libc n&#39;est chargé qu&#39;une fois, partagé par A et B)</code></pre>
+<p class="text-gray-700 leading-relaxed mb-3">Conséquences importantes :</p>
+<ul class="list-disc pl-6 space-y-1 text-gray-700 mb-3">
+<li><strong>Isolation :</strong> A ne peut pas lire la mémoire de B.</li>
+<li><strong>Partage :</strong> les bibliothèques sont chargées une seule fois en RAM.</li>
+<li><strong>Allocation paresseuse :</strong> <code class="bg-gray-100 px-1.5 py-0.5 rounded text-sm">malloc</code> réserve des adresses ; la RAM n'est fournie qu'au premier accès à chaque page.</li>
+<li><strong>Copie sur écriture (copy-on-write) :</strong> après un <code class="bg-gray-100 px-1.5 py-0.5 rounded text-sm">fork</code>, parent et enfant partagent les mêmes pages tant que personne n'écrit. C'est ce qui rend <strong>Zygote</strong> efficace sur Android (codelab 1).</li>
+</ul>
+
+</div>
+</section>
+
+<section id="step-3" class="step-panel" data-title="Cours — Mesurer la mémoire d&#x27;un processus">
+<div class="md-card p-6">
+<h3 class="text-xl font-medium mb-3 flex items-center gap-2"><i class="fa-solid fa-book-open text-brand" aria-hidden="true"></i> Mesurer la mémoire d&#x27;un processus</h3>
+<div class="overflow-x-auto my-4"><table class="w-full text-sm text-left border border-gray-200">
+<thead class="bg-gray-100 text-gray-700">
+<tr class="header">
+<th scope="col" class="px-3 py-2">Mesure</th>
+<th scope="col" class="px-3 py-2">Signification</th>
+<th scope="col" class="px-3 py-2">Remarque</th>
+</tr>
+</thead>
+<tbody class="text-gray-700">
+<tr class="odd">
+<td class="px-3 py-2 align-top">VSS (taille virtuelle)</td>
+<td class="px-3 py-2 align-top">Toutes les adresses réservées</td>
+<td class="px-3 py-2 align-top">Presque sans intérêt : n'utilise pas forcément de RAM</td>
+</tr>
+<tr class="even">
+<td class="px-3 py-2 align-top">RSS (Resident Set Size)</td>
+<td class="px-3 py-2 align-top">Pages réellement en RAM, partagées comprises</td>
+<td class="px-3 py-2 align-top">Surestime : une bibliothèque partagée est comptée dans chaque processus</td>
+</tr>
+<tr class="odd">
+<td class="px-3 py-2 align-top">PSS (Proportional Set Size)</td>
+<td class="px-3 py-2 align-top">Pages privées + part des pages partagées</td>
+<td class="px-3 py-2 align-top">La mesure d'Android (<code class="bg-gray-100 px-1.5 py-0.5 rounded text-sm">dumpsys meminfo</code>)</td>
+</tr>
+<tr class="even">
+<td class="px-3 py-2 align-top">USS (Unique Set Size)</td>
+<td class="px-3 py-2 align-top">Pages privées seulement</td>
+<td class="px-3 py-2 align-top">Ce qui est libéré si le processus meurt</td>
+</tr>
+</tbody>
+</table></div>
+
+</div>
+</section>
+
+<section id="step-4" class="step-panel" data-title="Cours — Pourquoi pas de swap sur un téléphone ?">
+<div class="md-card p-6">
+<h3 class="text-xl font-medium mb-3 flex items-center gap-2"><i class="fa-solid fa-book-open text-brand" aria-hidden="true"></i> Pourquoi pas de swap sur un téléphone ?</h3>
+<p class="text-gray-700 leading-relaxed mb-3">Sur un PC, quand la RAM est pleine, le noyau envoie des pages peu utilisées sur le disque (le <strong>swap</strong>). Sur un téléphone, c'est évité :</p>
+<ul class="list-disc pl-6 space-y-1 text-gray-700 mb-3">
+<li>la mémoire flash s'use à chaque écriture ;</li>
+<li>les accès sont lents comparés à la RAM, et l'interface se figerait.</li>
+</ul>
+<p class="text-gray-700 leading-relaxed mb-3">Les OS mobiles utilisent à la place <strong>zRAM</strong> : une partie de la RAM sert de swap <strong>compressé</strong>. Une page de 4 Ko peut tenir dans 1 à 2 Ko. On gagne de la place au prix d'un peu de calcul processeur. Android l'active sur presque tous les appareils.</p>
+
+</div>
+</section>
+
+<section id="step-5" class="step-panel" data-title="Cours — Quand la mémoire manque vraiment">
+<div class="md-card p-6">
+<h3 class="text-xl font-medium mb-3 flex items-center gap-2"><i class="fa-solid fa-book-open text-brand" aria-hidden="true"></i> Quand la mémoire manque vraiment</h3>
+<p class="text-gray-700 leading-relaxed mb-3"><strong>L'OOM killer de Linux.</strong> En dernier recours, le noyau choisit un processus et le tue. Il calcule un score (<code class="bg-gray-100 px-1.5 py-0.5 rounded text-sm">/proc/&lt;pid&gt;/oom_score</code>) à partir de la mémoire utilisée, corrigé par <code class="bg-gray-100 px-1.5 py-0.5 rounded text-sm">/proc/&lt;pid&gt;/oom_score_adj</code> (de -1000 = jamais tué à +1000 = tué en premier).</p>
+<p class="text-gray-700 leading-relaxed mb-3"><strong>Le LMKD d'Android (Low Memory Killer Daemon).</strong> Android n'attend pas l'OOM killer. Le démon <code class="bg-gray-100 px-1.5 py-0.5 rounded text-sm">lmkd</code> surveille la <strong>pression mémoire</strong> (PSI, <code class="bg-gray-100 px-1.5 py-0.5 rounded text-sm">/proc/pressure/memory</code>) et tue les applications <strong>avant</strong> que le système ne rame, dans un ordre fixé par l'importance de chaque application pour l'utilisateur :</p>
+<div class="overflow-x-auto my-4"><table class="w-full text-sm text-left border border-gray-200">
+<thead class="bg-gray-100 text-gray-700">
+<tr class="header">
+<th scope="col" class="px-3 py-2">Catégorie</th>
+<th scope="col" class="px-3 py-2">oom_score_adj typique</th>
+<th scope="col" class="px-3 py-2">Exemple</th>
+</tr>
+</thead>
+<tbody class="text-gray-700">
+<tr class="odd">
+<td class="px-3 py-2 align-top">Processus natifs et système</td>
+<td class="px-3 py-2 align-top">-1000 à -800</td>
+<td class="px-3 py-2 align-top"><code class="bg-gray-100 px-1.5 py-0.5 rounded text-sm">init</code>, <code class="bg-gray-100 px-1.5 py-0.5 rounded text-sm">system_server</code></td>
+</tr>
+<tr class="even">
+<td class="px-3 py-2 align-top">Application au premier plan</td>
+<td class="px-3 py-2 align-top">0</td>
+<td class="px-3 py-2 align-top">L'application affichée</td>
+</tr>
+<tr class="odd">
+<td class="px-3 py-2 align-top">Visible</td>
+<td class="px-3 py-2 align-top">100</td>
+<td class="px-3 py-2 align-top">Une fenêtre partiellement visible</td>
+</tr>
+<tr class="even">
+<td class="px-3 py-2 align-top">Perceptible</td>
+<td class="px-3 py-2 align-top">200</td>
+<td class="px-3 py-2 align-top">Lecteur de musique en arrière-plan</td>
+</tr>
+<tr class="odd">
+<td class="px-3 py-2 align-top">Services</td>
+<td class="px-3 py-2 align-top">500</td>
+<td class="px-3 py-2 align-top">Synchronisation en cours</td>
+</tr>
+<tr class="even">
+<td class="px-3 py-2 align-top">En cache</td>
+<td class="px-3 py-2 align-top">900 à 999</td>
+<td class="px-3 py-2 align-top">Applications ouvertes puis quittées</td>
+</tr>
+</tbody>
+</table></div>
+<p class="text-gray-700 leading-relaxed mb-3">C'est pour cela qu'une application Android doit sauvegarder son état dans <code class="bg-gray-100 px-1.5 py-0.5 rounded text-sm">onStop()</code> : une fois en arrière-plan, elle peut être tuée à tout moment, sans prévenir.</p>
+
+</div>
+</section>
+
+<section id="step-6" class="step-panel" data-title="Cours — Configurer un noyau">
+<div class="md-card p-6">
+<h3 class="text-xl font-medium mb-3 flex items-center gap-2"><i class="fa-solid fa-book-open text-brand" aria-hidden="true"></i> Configurer un noyau</h3>
+<p class="text-gray-700 leading-relaxed mb-3">Le noyau Linux compte plus de 15 000 options (<code class="bg-gray-100 px-1.5 py-0.5 rounded text-sm">CONFIG_...</code>), organisées par le système <strong>Kconfig</strong>.</p>
+<ul class="list-disc pl-6 space-y-1 text-gray-700 mb-3">
+<li>Une option peut être <strong>intégrée</strong> (<code class="bg-gray-100 px-1.5 py-0.5 rounded text-sm">=y</code>, dans l'image du noyau), en <strong>module</strong> (<code class="bg-gray-100 px-1.5 py-0.5 rounded text-sm">=m</code>, chargée à la demande) ou <strong>absente</strong> (<code class="bg-gray-100 px-1.5 py-0.5 rounded text-sm">is not set</code>).</li>
+<li>Un <strong>defconfig</strong> est une configuration minimale de référence ; un <strong>fragment</strong> ajoute ou retire quelques options par-dessus (vous l'avez fait au codelab 2).</li>
+<li>Retirer les pilotes inutiles réduit la taille du noyau, accélère le démarrage et <strong>réduit la surface d'attaque</strong> : un pilote absent ne peut pas contenir de faille.</li>
+</ul>
+<p class="text-gray-700 leading-relaxed mb-3">Pour un appareil mobile, on garde ce qui correspond au matériel réel, et on ajoute ce qui sert l'usage : zRAM, PSI, préemption, gestion d'énergie.</p>
+
+</div>
+</section>
+
+<section id="step-7" class="step-panel" data-title="Cours — Quiz et questions">
+<div class="md-card p-6">
+<h3 class="text-xl font-medium mb-3 flex items-center gap-2"><i class="fa-solid fa-box-archive text-brand" aria-hidden="true"></i> Questions à rendre avec le compte rendu</h3>
+<ol type="1">
+<li>Qu'est-ce qu'un défaut de page ? Est-ce toujours une erreur ?</li>
+<li>Pourquoi <code class="bg-gray-100 px-1.5 py-0.5 rounded text-sm">malloc(100 Mo)</code> peut-il réussir sur un appareil qui n'a que 64 Mo libres ?</li>
+<li>Expliquez la copie sur écriture et son intérêt pour Zygote.</li>
+<li>Quelle mesure Android utilise-t-il pour la mémoire d'une application, et pourquoi pas le RSS ?</li>
+<li>Donnez deux raisons de ne pas faire de swap sur la mémoire flash d'un téléphone.</li>
+<li>Comment fonctionne zRAM ? Quel est son coût ?</li>
+<li>Une application de messagerie passe en arrière-plan puis en cache. Comment évolue son <code class="bg-gray-100 px-1.5 py-0.5 rounded text-sm">oom_score_adj</code> ? Que doit-elle faire pour ne pas perdre de données ?</li>
+<li>Citez deux avantages à retirer des pilotes inutiles du noyau.</li>
+</ol>
+
+</div>
+<div class="md-card p-6 mt-6">
+<h3 class="text-lg font-medium mb-3 flex items-center gap-2"><i class="fa-solid fa-circle-question text-brand" aria-hidden="true"></i> Quiz éclair (auto-évaluation)</h3>
+<div class="quiz-question mb-6" id="quiz-s03-q01" data-answer="b">
+<p class="font-medium text-gray-900 mb-3">Un programme fait <code>malloc</code> de 100 Mo puis n'écrit que dans 10 Mo. Combien de RAM physique utilise-t-il environ ?</p>
+<div class="space-y-2" role="group" aria-label="Réponses à la question 1">
+<button type="button" class="quiz-option" data-option="a">100 Mo</button>
+<button type="button" class="quiz-option" data-option="b">10 Mo</button>
+<button type="button" class="quiz-option" data-option="c">0 Mo</button>
+</div>
+<p class="quiz-feedback text-sm font-medium text-gray-900 mt-3" aria-live="polite" hidden></p>
+<p class="quiz-explain text-sm text-gray-700 mt-1" hidden>La RAM n'est fournie qu'au premier accès à chaque page : seules les pages écrites occupent de la mémoire physique.</p>
+</div>
+<div class="quiz-question mb-6" id="quiz-s03-q02" data-answer="a">
+<p class="font-medium text-gray-900 mb-3">Deux processus consomment autant de mémoire, mais l'un a oom_score_adj = 1000. Lequel l'OOM killer tue-t-il ?</p>
+<div class="space-y-2" role="group" aria-label="Réponses à la question 2">
+<button type="button" class="quiz-option" data-option="a">Celui à 1000</button>
+<button type="button" class="quiz-option" data-option="b">Celui à 0</button>
+<button type="button" class="quiz-option" data-option="c">Le plus ancien</button>
+</div>
+<p class="quiz-feedback text-sm font-medium text-gray-900 mt-3" aria-live="polite" hidden></p>
+<p class="quiz-explain text-sm text-gray-700 mt-1" hidden>oom_score_adj s'ajoute au score : à 1000, le processus devient la victime prioritaire, comme une application en cache sous Android.</p>
+</div>
+<div class="quiz-question mb-6" id="quiz-s03-q03" data-answer="b">
+<p class="font-medium text-gray-900 mb-3">Que gagne-t-on avec zRAM si les données sont déjà compressées (photos JPEG) ?</p>
+<div class="space-y-2" role="group" aria-label="Réponses à la question 3">
+<button type="button" class="quiz-option" data-option="a">Autant qu'avec du texte</button>
+<button type="button" class="quiz-option" data-option="b">Presque rien</button>
+<button type="button" class="quiz-option" data-option="c">Le double de mémoire</button>
+</div>
+<p class="quiz-feedback text-sm font-medium text-gray-900 mt-3" aria-live="polite" hidden></p>
+<p class="quiz-explain text-sm text-gray-700 mt-1" hidden>Des données déjà compressées ne se compressent plus : zRAM consomme alors du processeur sans libérer de place.</p>
+</div>
+<p class="text-sm text-gray-600">Score de la session : <span data-quiz-score>0 / 0</span> (bonnes réponses au premier essai). Ce quiz n'est pas noté : il vous sert à vérifier votre compréhension avant de répondre aux questions à rendre.</p>
+</div>
+</section>
+
+<section id="step-8" class="step-panel" data-title="Étape 1 — mesurer le point de départ">
+<div class="md-card p-6">
+<h3 class="text-xl font-medium mb-3 flex items-center gap-2"><i class="fa-solid fa-terminal text-brand" aria-hidden="true"></i> Étape 1 — mesurer le point de départ</h3>
+<p class="text-gray-700 leading-relaxed mb-3">Avant toute modification, notez :</p>
+<div class="code-block-wrapper">
+  <button class="copy-btn" aria-label="Copier la commande">Copier</button>
+  <pre><code class="language-bash">cd ~/buildroot
+ls -l output/images/Image
+grep -c &quot;=y&quot; output/build/linux-[0-9]*/.config</code></pre>
+</div>
+<p class="text-gray-700 leading-relaxed mb-3">Démarrez le système et notez le temps affiché par <code class="bg-gray-100 px-1.5 py-0.5 rounded text-sm">S99bonjour</code>, ainsi que :</p>
+<div class="code-block-wrapper">
+  <button class="copy-btn" aria-label="Copier la commande">Copier</button>
+  <pre><code class="language-bash">free
+cat /proc/swaps
+ls /proc/pressure 2&gt;/dev/null || echo &quot;pas de PSI&quot;</code></pre>
+</div>
+<p class="text-gray-700 leading-relaxed mb-3">Quittez (<code class="bg-gray-100 px-1.5 py-0.5 rounded text-sm">poweroff</code>).</p>
+
+</div>
+</section>
+
+<section id="step-9" class="step-panel" data-title="Étape 2 — écrire un noyau sur mesure (à la maison)">
+<div class="md-card p-6">
+<h3 class="text-xl font-medium mb-3 flex items-center gap-2"><i class="fa-solid fa-terminal text-brand" aria-hidden="true"></i> Étape 2 — écrire un noyau sur mesure (à la maison)</h3>
+<p class="text-gray-700 leading-relaxed mb-3">Explorez d'abord la configuration actuelle du noyau, sans rien sauvegarder :</p>
+<div class="code-block-wrapper">
+  <button class="copy-btn" aria-label="Copier la commande">Copier</button>
+  <pre><code class="language-bash">make linux-menuconfig</code></pre>
+</div>
+<p class="text-gray-700 leading-relaxed mb-3">Parcourez <strong>Device Drivers</strong>. Repérez les pilotes graphiques (DRM), ATA, SCSI, TPM : notre carte virtuelle n'a ni écran, ni disque SATA, ni puce TPM. Elle a des périphériques <strong>virtio</strong>, qu'il faut absolument garder. Quittez <strong>sans sauvegarder</strong>.</p>
+<p class="text-gray-700 leading-relaxed mb-3">Créez le fragment <code class="bg-gray-100 px-1.5 py-0.5 rounded text-sm">~/buildroot/mobile.fragment</code> :</p>
+<div class="code-block-wrapper">
+  <button class="copy-btn" aria-label="Copier la commande">Copier</button>
+  <pre><code class="language-bash">cat &gt; ~/buildroot/mobile.fragment &lt;&lt; &#39;EOF&#39;
+# --- Retirer ce dont notre appareil n&#39;a pas besoin ---
+# CONFIG_DRM is not set
+# CONFIG_FB is not set
+# CONFIG_ATA is not set
+# CONFIG_SCSI is not set
+# CONFIG_TCG_TPM is not set
+# CONFIG_ACPI is not set
+# CONFIG_ARCH_VEXPRESS is not set
+# CONFIG_BRIDGE is not set
+# CONFIG_MACVLAN is not set
+# CONFIG_DUMMY is not set
+# CONFIG_NLMON is not set
+# --- Ajouter ce qui sert un appareil mobile ---
+CONFIG_ZRAM=y
+CONFIG_ZRAM_BACKEND_LZ4=y
+CONFIG_PSI=y
+CONFIG_PRINTK_TIME=y
+EOF</code></pre>
+</div>
+<p class="text-gray-700 leading-relaxed mb-3">Ajoutez-le à la suite du fragment RT : <code class="bg-gray-100 px-1.5 py-0.5 rounded text-sm">make menuconfig</code> &gt; <strong>Kernel</strong> &gt; <strong>Additional configuration fragment files</strong>, et mettez :</p>
+<pre><code class="language-none">$(TOPDIR)/rt.fragment $(TOPDIR)/mobile.fragment</code></pre>
+<p class="text-gray-700 leading-relaxed mb-3">Les deux chemins sont séparés par une espace. Sauvegardez, puis :</p>
+<div class="code-block-wrapper">
+  <button class="copy-btn" aria-label="Copier la commande">Copier</button>
+  <pre><code class="language-bash">make linux-dirclean
+make</code></pre>
+</div>
+<p class="text-gray-700 leading-relaxed mb-3"><strong>Point de contrôle 1 :</strong> vérifiez que les options sont prises :</p>
+<div class="code-block-wrapper">
+  <button class="copy-btn" aria-label="Copier la commande">Copier</button>
+  <pre><code class="language-bash">grep -E &quot;CONFIG_(ZRAM|PSI|DRM|PREEMPT_RT)=&quot; output/build/linux-[0-9]*/.config</code></pre>
+</div>
+<p class="text-gray-700 leading-relaxed mb-3">Vous devez voir <code class="bg-gray-100 px-1.5 py-0.5 rounded text-sm">CONFIG_ZRAM=y</code>, <code class="bg-gray-100 px-1.5 py-0.5 rounded text-sm">CONFIG_PSI=y</code> et <code class="bg-gray-100 px-1.5 py-0.5 rounded text-sm">CONFIG_PREEMPT_RT=y</code>, mais pas <code class="bg-gray-100 px-1.5 py-0.5 rounded text-sm">CONFIG_DRM=y</code>.</p>
+
+</div>
+</section>
+
+<section id="step-10" class="step-panel" data-title="Étape 3 — mesurer le gain">
+<div class="md-card p-6">
+<h3 class="text-xl font-medium mb-3 flex items-center gap-2"><i class="fa-solid fa-terminal text-brand" aria-hidden="true"></i> Étape 3 — mesurer le gain</h3>
+<div class="code-block-wrapper">
+  <button class="copy-btn" aria-label="Copier la commande">Copier</button>
+  <pre><code class="language-bash">ls -l output/images/Image
+grep -c &quot;=y&quot; output/build/linux-[0-9]*/.config</code></pre>
+</div>
+<p class="text-gray-700 leading-relaxed mb-3">Démarrez le système. Les messages du noyau ont maintenant un horodatage :</p>
+<div class="code-block-wrapper">
+  <button class="copy-btn" aria-label="Copier la commande">Copier</button>
+  <pre><code class="language-bash">dmesg | grep &quot;Run /sbin/init&quot;
+ls /proc/pressure</code></pre>
+</div>
+<p class="text-gray-700 leading-relaxed mb-3">La ligne <code class="bg-gray-100 px-1.5 py-0.5 rounded text-sm">Run /sbin/init</code> marque la fin du démarrage du noyau. Notez aussi le temps de <code class="bg-gray-100 px-1.5 py-0.5 rounded text-sm">S99bonjour</code>.</p>
+<div class="overflow-x-auto my-4"><table class="w-full text-sm text-left border border-gray-200">
+<thead class="bg-gray-100 text-gray-700">
+<tr class="header">
+<th scope="col" class="px-3 py-2">Mesure</th>
+<th scope="col" class="px-3 py-2">Avant</th>
+<th scope="col" class="px-3 py-2">Après</th>
+</tr>
+</thead>
+<tbody class="text-gray-700">
+<tr class="odd">
+<td class="px-3 py-2 align-top">Taille de <code class="bg-gray-100 px-1.5 py-0.5 rounded text-sm">Image</code></td>
+<td class="px-3 py-2 align-top"></td>
+<td class="px-3 py-2 align-top"></td>
+</tr>
+<tr class="even">
+<td class="px-3 py-2 align-top">Nombre d'options <code class="bg-gray-100 px-1.5 py-0.5 rounded text-sm">=y</code></td>
+<td class="px-3 py-2 align-top"></td>
+<td class="px-3 py-2 align-top"></td>
+</tr>
+<tr class="odd">
+<td class="px-3 py-2 align-top">Temps affiché par S99bonjour</td>
+<td class="px-3 py-2 align-top"></td>
+<td class="px-3 py-2 align-top"></td>
+</tr>
+<tr class="even">
+<td class="px-3 py-2 align-top">Fin du démarrage noyau (<code class="bg-gray-100 px-1.5 py-0.5 rounded text-sm">Run /sbin/init</code>)</td>
+<td class="px-3 py-2 align-top">(non mesurable)</td>
+<td class="px-3 py-2 align-top"></td>
+</tr>
+</tbody>
+</table></div>
+
+</div>
+</section>
+
+<section id="step-11" class="step-panel" data-title="Étape 4 — provoquer une pénurie de mémoire">
+<div class="md-card p-6">
+<h3 class="text-xl font-medium mb-3 flex items-center gap-2"><i class="fa-solid fa-terminal text-brand" aria-hidden="true"></i> Étape 4 — provoquer une pénurie de mémoire</h3>
+<p class="text-gray-700 leading-relaxed mb-3">Téléchargez <a class="text-brand underline" href="fichiers/mange-memoire.c" download>mange-memoire.c</a> dans <code class="bg-gray-100 px-1.5 py-0.5 rounded text-sm">~/buildroot/</code>, compilez-le en croisé dans l'overlay, comme au codelab 2 :</p>
+<div class="code-block-wrapper">
+  <button class="copy-btn" aria-label="Copier la commande">Copier</button>
+  <pre><code class="language-bash">cd ~/buildroot
+./output/host/bin/aarch64-linux-gcc -O2 -Wall \
+    -o overlay-iam/usr/bin/mange-memoire mange-memoire.c
+make</code></pre>
+</div>
+<p class="text-gray-700 leading-relaxed mb-3">Démarrez le système. La carte virtuelle a <strong>128 Mo</strong> de RAM. Regardez combien sont libres :</p>
+<div class="code-block-wrapper">
+  <button class="copy-btn" aria-label="Copier la commande">Copier</button>
+  <pre><code class="language-bash">free -m</code></pre>
+</div>
+<p class="text-gray-700 leading-relaxed mb-3"><strong>Expérience 1 : l'OOM killer.</strong> Demandez plus que la mémoire disponible :</p>
+<div class="code-block-wrapper">
+  <button class="copy-btn" aria-label="Copier la commande">Copier</button>
+  <pre><code class="language-bash">mange-memoire 200
+dmesg | tail -n 15</code></pre>
+</div>
+<p class="text-gray-700 leading-relaxed mb-3">Le programme est tué. Dans <code class="bg-gray-100 px-1.5 py-0.5 rounded text-sm">dmesg</code>, repérez la ligne <code class="bg-gray-100 px-1.5 py-0.5 rounded text-sm">Out of memory: Killed process</code> et notez le score affiché.</p>
+<p class="text-gray-700 leading-relaxed mb-3"><strong>Expérience 2 : choisir la victime.</strong> Lancez deux programmes identiques en arrière-plan, et rendez le second « sacrifiable » :</p>
+<div class="code-block-wrapper">
+  <button class="copy-btn" aria-label="Copier la commande">Copier</button>
+  <pre><code class="language-bash">mange-memoire 30 120 &amp;
+mange-memoire 30 120 &amp;
+sleep 5
+ps | grep mange</code></pre>
+</div>
+<p class="text-gray-700 leading-relaxed mb-3">Notez les deux PID. Pour le <strong>second</strong>, tapez (remplacez <code class="bg-gray-100 px-1.5 py-0.5 rounded text-sm">&lt;PID2&gt;</code>) :</p>
+<div class="code-block-wrapper">
+  <button class="copy-btn" aria-label="Copier la commande">Copier</button>
+  <pre><code class="language-bash">echo 1000 &gt; /proc/&lt;PID2&gt;/oom_score_adj
+cat /proc/&lt;PID2&gt;/oom_score</code></pre>
+</div>
+<p class="text-gray-700 leading-relaxed mb-3">Provoquez une pénurie avec un troisième programme, puis regardez qui a été tué :</p>
+<div class="code-block-wrapper">
+  <button class="copy-btn" aria-label="Copier la commande">Copier</button>
+  <pre><code class="language-bash">mange-memoire 60
+dmesg | grep &quot;Killed process&quot;</code></pre>
+</div>
+<p class="text-gray-700 leading-relaxed mb-3"><strong>Point de contrôle 2 :</strong> c'est le processus à <code class="bg-gray-100 px-1.5 py-0.5 rounded text-sm">oom_score_adj = 1000</code> qui a été tué, comme une application « en cache » sur Android. Tuez les survivants (<code class="bg-gray-100 px-1.5 py-0.5 rounded text-sm">killall mange-memoire</code>).</p>
+
+</div>
+</section>
+
+<section id="step-12" class="step-panel" data-title="Étape 5 — zRAM">
+<div class="md-card p-6">
+<h3 class="text-xl font-medium mb-3 flex items-center gap-2"><i class="fa-solid fa-terminal text-brand" aria-hidden="true"></i> Étape 5 — zRAM</h3>
+<p class="text-gray-700 leading-relaxed mb-3">Configurez un swap compressé de 64 Mo :</p>
+<div class="code-block-wrapper">
+  <button class="copy-btn" aria-label="Copier la commande">Copier</button>
+  <pre><code class="language-bash">echo lz4 &gt; /sys/block/zram0/comp_algorithm
+echo 64M &gt; /sys/block/zram0/disksize
+mkswap /dev/zram0
+swapon /dev/zram0
+free -m
+cat /proc/swaps</code></pre>
+</div>
+<p class="text-gray-700 leading-relaxed mb-3">Refaites maintenant l'allocation qui avait échoué à l'étape 4, puis une plus grande :</p>
+<div class="code-block-wrapper">
+  <button class="copy-btn" aria-label="Copier la commande">Copier</button>
+  <pre><code class="language-bash">mange-memoire 150 20 &amp;
+sleep 15
+cat /sys/block/zram0/mm_stat
+cat /proc/pressure/memory</code></pre>
+</div>
+<p class="text-gray-700 leading-relaxed mb-3">Les deux premiers nombres de <code class="bg-gray-100 px-1.5 py-0.5 rounded text-sm">mm_stat</code> sont la taille des données avant compression et après compression (en octets). Calculez le <strong>taux de compression</strong>. Essayez ensuite 180, puis 200 Mo : trouvez la nouvelle limite.</p>
+<p class="text-gray-700 leading-relaxed mb-3"><strong>Point de contrôle 3 :</strong> vous avez la limite sans zRAM, la limite avec zRAM, le taux de compression et une ligne de <code class="bg-gray-100 px-1.5 py-0.5 rounded text-sm">/proc/pressure/memory</code>.</p>
+
+</div>
+</section>
+
+<section id="step-13" class="step-panel" data-title="Étape 6 — la mémoire sous Android">
+<div class="md-card p-6">
+<h3 class="text-xl font-medium mb-3 flex items-center gap-2"><i class="fa-solid fa-terminal text-brand" aria-hidden="true"></i> Étape 6 — la mémoire sous Android</h3>
+<p class="text-gray-700 leading-relaxed mb-3">Démarrez un émulateur Android depuis Android Studio, puis, dans un terminal du PC :</p>
+<div class="code-block-wrapper">
+  <button class="copy-btn" aria-label="Copier la commande">Copier</button>
+  <pre><code class="language-bash">adb shell cat /proc/swaps
+adb shell cat /proc/pressure/memory
+adb shell dumpsys meminfo | head -n 40</code></pre>
+</div>
+<p class="text-gray-700 leading-relaxed mb-3">Repérez la section <strong>Total PSS by OOM adjustment</strong> : elle classe la mémoire par catégorie (Native, System, Persistent, Foreground, Visible, Perceptible, Cached...).</p>
+<p class="text-gray-700 leading-relaxed mb-3">Observez maintenant l'<code class="bg-gray-100 px-1.5 py-0.5 rounded text-sm">oom_score_adj</code> d'une application selon son état :</p>
+<div class="code-block-wrapper">
+  <button class="copy-btn" aria-label="Copier la commande">Copier</button>
+  <pre><code class="language-bash">adb shell am start -n com.android.settings/.Settings
+adb shell pidof com.android.settings
+adb shell cat /proc/$(adb shell pidof com.android.settings)/oom_score_adj
+adb shell input keyevent KEYCODE_HOME
+sleep 5
+adb shell cat /proc/$(adb shell pidof com.android.settings)/oom_score_adj</code></pre>
+</div>
+<p class="text-gray-700 leading-relaxed mb-3">Enfin, la mémoire d'une application :</p>
+<div class="code-block-wrapper">
+  <button class="copy-btn" aria-label="Copier la commande">Copier</button>
+  <pre><code class="language-bash">adb shell dumpsys meminfo com.android.settings | head -n 30</code></pre>
+</div>
+<p class="text-gray-700 leading-relaxed mb-3"><strong>Point de contrôle 4 :</strong> vous avez les deux valeurs d'<code class="bg-gray-100 px-1.5 py-0.5 rounded text-sm">oom_score_adj</code> (premier plan, puis après le retour à l'accueil) et le PSS total de Paramètres.</p>
+
+</div>
+</section>
+
+<section id="step-14" class="step-panel" data-title="Dépannage">
+<div class="md-card p-6">
+<h3 class="text-xl font-medium mb-3 flex items-center gap-2"><i class="fa-solid fa-wrench text-brand" aria-hidden="true"></i> Dépannage</h3>
+<div class="overflow-x-auto my-4"><table class="w-full text-sm text-left border border-gray-200">
+<thead class="bg-gray-100 text-gray-700">
+<tr class="header">
+<th scope="col" class="px-3 py-2">Problème</th>
+<th scope="col" class="px-3 py-2">Solution</th>
+</tr>
+</thead>
+<tbody class="text-gray-700">
+<tr class="odd">
+<td class="px-3 py-2 align-top"><code class="bg-gray-100 px-1.5 py-0.5 rounded text-sm">/sys/block/zram0</code> n'existe pas</td>
+<td class="px-3 py-2 align-top">Le fragment <code class="bg-gray-100 px-1.5 py-0.5 rounded text-sm">mobile.fragment</code> n'a pas été pris : vérifiez le point de contrôle 1</td>
+</tr>
+<tr class="even">
+<td class="px-3 py-2 align-top"><code class="bg-gray-100 px-1.5 py-0.5 rounded text-sm">echo lz4 &gt; comp_algorithm</code> refusé</td>
+<td class="px-3 py-2 align-top">Faites-le <strong>avant</strong> <code class="bg-gray-100 px-1.5 py-0.5 rounded text-sm">disksize</code>. Sinon : <code class="bg-gray-100 px-1.5 py-0.5 rounded text-sm">swapoff /dev/zram0</code>, <code class="bg-gray-100 px-1.5 py-0.5 rounded text-sm">echo 1 &gt; /sys/block/zram0/reset</code> et recommencez</td>
+</tr>
+<tr class="odd">
+<td class="px-3 py-2 align-top">Le système ne démarre plus après l'étape 2</td>
+<td class="px-3 py-2 align-top">Une option nécessaire a été retirée. Retirez la dernière ligne ajoutée du fragment, puis <code class="bg-gray-100 px-1.5 py-0.5 rounded text-sm">make linux-dirclean</code> et <code class="bg-gray-100 px-1.5 py-0.5 rounded text-sm">make</code></td>
+</tr>
+<tr class="even">
+<td class="px-3 py-2 align-top"><code class="bg-gray-100 px-1.5 py-0.5 rounded text-sm">mange-memoire</code> gèle le système au lieu d'être tué</td>
+<td class="px-3 py-2 align-top">Attendez 30 s : la pression mémoire est forte, l'OOM killer finit par agir. Au pire, <code class="bg-gray-100 px-1.5 py-0.5 rounded text-sm">Ctrl+A</code> puis <code class="bg-gray-100 px-1.5 py-0.5 rounded text-sm">X</code></td>
+</tr>
+<tr class="odd">
+<td class="px-3 py-2 align-top"><code class="bg-gray-100 px-1.5 py-0.5 rounded text-sm">adb: no devices</code></td>
+<td class="px-3 py-2 align-top">L'émulateur n'est pas démarré, ou <code class="bg-gray-100 px-1.5 py-0.5 rounded text-sm">adb</code> n'est pas dans le PATH (il est dans le dossier <code class="bg-gray-100 px-1.5 py-0.5 rounded text-sm">platform-tools</code> du SDK Android)</td>
+</tr>
+<tr class="even">
+<td class="px-3 py-2 align-top"><code class="bg-gray-100 px-1.5 py-0.5 rounded text-sm">pidof</code> ne renvoie rien</td>
+<td class="px-3 py-2 align-top">L'application a déjà été tuée : relancez-la avec <code class="bg-gray-100 px-1.5 py-0.5 rounded text-sm">am start</code></td>
+</tr>
+</tbody>
+</table></div>
+
+</div>
+</section>
+
+<section id="step-15" class="step-panel" data-title="Livrable">
+<div class="md-card p-6">
+<h3 class="text-xl font-medium mb-3 flex items-center gap-2"><i class="fa-solid fa-box-archive text-brand" aria-hidden="true"></i> Rendu (jeudi 28/01, 23h59)</h3>
+<p class="text-gray-700 leading-relaxed mb-3">Un fichier PDF nommé <code class="bg-gray-100 px-1.5 py-0.5 rounded text-sm">CL3_&lt;Nom&gt;_&lt;Prénom&gt;.pdf</code>, contenant :</p>
+<ol type="1">
+<li>Les réponses au quiz de la partie A.</li>
+<li>Votre <code class="bg-gray-100 px-1.5 py-0.5 rounded text-sm">mobile.fragment</code> et la sortie du point de contrôle 1.</li>
+<li>Le tableau avant/après de l'étape 3.</li>
+<li>Les lignes <code class="bg-gray-100 px-1.5 py-0.5 rounded text-sm">Killed process</code> des expériences 1 et 2, avec une explication du choix de la victime.</li>
+<li>Les résultats de zRAM : limites sans et avec zRAM, taux de compression calculé, ligne PSI.</li>
+<li>Les résultats Android du point de contrôle 4.</li>
+<li><strong>Analyse (15 lignes maximum) :</strong>
+<ul class="list-disc pl-6 space-y-1 text-gray-700 mb-3">
+<li>Qu'avez-vous gagné en retirant les pilotes ? Qu'avez-vous perdu ?</li>
+<li>Pourquoi zRAM permet-il d'allouer plus que la RAM physique ? Que se passerait-il si les données n'étaient pas compressibles ?</li>
+<li>En quoi le LMKD d'Android est-il préférable à l'OOM killer pour un téléphone ?</li>
+</ul></li>
+</ol>
+<h2 id="barème-20">Barème (/20)</h2>
+<div class="overflow-x-auto my-4"><table class="w-full text-sm text-left border border-gray-200">
+<thead class="bg-gray-100 text-gray-700">
+<tr class="header">
+<th scope="col" class="px-3 py-2">Critère</th>
+<th scope="col" class="px-3 py-2">Points</th>
+</tr>
+</thead>
+<tbody class="text-gray-700">
+<tr class="odd">
+<td class="px-3 py-2 align-top">Quiz (8 questions)</td>
+<td class="px-3 py-2 align-top">6</td>
+</tr>
+<tr class="even">
+<td class="px-3 py-2 align-top">Noyau sur mesure compilé et vérifié, tableau avant/après</td>
+<td class="px-3 py-2 align-top">4</td>
+</tr>
+<tr class="odd">
+<td class="px-3 py-2 align-top">Expériences OOM (victime expliquée)</td>
+<td class="px-3 py-2 align-top">3</td>
+</tr>
+<tr class="even">
+<td class="px-3 py-2 align-top">zRAM : limites, taux de compression, PSI</td>
+<td class="px-3 py-2 align-top">3</td>
+</tr>
+<tr class="odd">
+<td class="px-3 py-2 align-top">Observations Android</td>
+<td class="px-3 py-2 align-top">2</td>
+</tr>
+<tr class="even">
+<td class="px-3 py-2 align-top">Analyse</td>
+<td class="px-3 py-2 align-top">2</td>
+</tr>
+</tbody>
+</table></div>
+
+</div>
+</section>
+
+<section id="step-16" class="step-panel" data-title="Défi (bonus)">
+<div class="md-card p-6">
+<h3 class="text-xl font-medium mb-3 flex items-center gap-2"><i class="fa-solid fa-trophy text-brand" aria-hidden="true"></i> Bonus (+2, facultatif)</h3>
+<p class="text-gray-700 leading-relaxed mb-3">Retirez d'autres options de <code class="bg-gray-100 px-1.5 py-0.5 rounded text-sm">mobile.fragment</code> en gardant un système qui démarre. Celui ou celle qui obtient la plus petite <code class="bg-gray-100 px-1.5 py-0.5 rounded text-sm">Image</code> fonctionnelle de la classe gagne les 2 points.</p>
+
+</div>
+</section>
+</div>
+    </main>
+  </div>
+</div>
+
+<!-- Prism core + autoloader (pinned 1.29.0) -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-core.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/plugins/autoloader/prism-autoloader.min.js"></script>
+<script>
+  Prism.plugins.autoloader.languages_path = 'https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/';
+</script>
+
+<!-- Navigation JavaScript - do not modify when authoring a session -->
+<script>
+(function () {
+  'use strict';
+
+  var panels = Array.prototype.slice.call(document.querySelectorAll('.step-panel'));
+  var stepIds = panels.map(function (p) { return p.id; });
+  var sidebarLinks = Array.prototype.slice.call(document.querySelectorAll('.step-link'));
+  var titleEl = document.getElementById('current-step-title');
+  var prevBtn = document.getElementById('prev-step');
+  var nextBtn = document.getElementById('next-step');
+  var progressBar = document.getElementById('progress-bar');
+  var sidebar = document.getElementById('sidebar');
+  var sidebarOverlay = document.getElementById('sidebar-overlay');
+  var sidebarToggle = document.getElementById('sidebar-toggle');
+
+  var storageKey = 'codelab-progress:' + window.location.pathname;
+
+  function loadCompleted() {
+    try {
+      var raw = window.localStorage.getItem(storageKey);
+      return raw ? JSON.parse(raw) : [];
+    } catch (e) {
+      return [];
+    }
+  }
+
+  function saveCompleted(list) {
+    try {
+      window.localStorage.setItem(storageKey, JSON.stringify(list));
+    } catch (e) {
+      /* localStorage unavailable: navigation still works without persistence */
+    }
+  }
+
+  var completed = loadCompleted();
+
+  function indexOfStep(id) {
+    var idx = stepIds.indexOf(id);
+    return idx === -1 ? 0 : idx;
+  }
+
+  function markCompleted(idx) {
+    var id = stepIds[idx];
+    if (completed.indexOf(id) === -1) {
+      completed.push(id);
+      saveCompleted(completed);
+    }
+  }
+
+  function updateSidebarState(activeId) {
+    sidebarLinks.forEach(function (link) {
+      var id = link.getAttribute('data-step');
+      link.classList.toggle('is-active', id === activeId);
+      link.classList.toggle('is-completed', completed.indexOf(id) !== -1 && id !== activeId);
+    });
+  }
+
+  function closeMobileSidebar() {
+    if (sidebar) sidebar.classList.remove('is-open');
+    if (sidebarOverlay) sidebarOverlay.classList.remove('is-open');
+  }
+
+  function showStep(idx, options) {
+    options = options || {};
+    if (idx < 0) idx = 0;
+    if (idx > panels.length - 1) idx = panels.length - 1;
+
+    var id = stepIds[idx];
+
+    panels.forEach(function (panel, i) {
+      panel.classList.toggle('is-active', i === idx);
+    });
+
+    if (titleEl) {
+      titleEl.textContent = panels[idx].getAttribute('data-title') || panels[idx].id;
+    }
+
+    if (prevBtn) prevBtn.disabled = idx === 0;
+    if (nextBtn) nextBtn.disabled = idx === panels.length - 1;
+
+    if (progressBar) {
+      var pct = ((idx + 1) / panels.length) * 100;
+      progressBar.style.width = pct + '%';
+    }
+
+    if (idx > 0) {
+      for (var i = 0; i < idx; i++) {
+        markCompleted(i);
+      }
+    }
+
+    updateSidebarState(id);
+
+    if (!options.skipHash) {
+      if (history.replaceState) {
+        history.replaceState(null, '', '#' + id);
+      } else {
+        window.location.hash = id;
+      }
+    }
+
+    document.getElementById('content').scrollTop = 0;
+    closeMobileSidebar();
+  }
+
+  function currentIndex() {
+    var hash = window.location.hash.replace('#', '');
+    return indexOfStep(hash);
+  }
+
+  // Sidebar links: native anchor navigation updates location.hash, which
+  // fires 'hashchange'; we just react to that in one place.
+  window.addEventListener('hashchange', function () {
+    showStep(currentIndex(), { skipHash: true });
+  });
+
+  if (prevBtn) {
+    prevBtn.addEventListener('click', function () {
+      showStep(currentIndex() - 1);
+    });
+  }
+
+  if (nextBtn) {
+    nextBtn.addEventListener('click', function () {
+      showStep(currentIndex() + 1);
+    });
+  }
+
+  document.addEventListener('keydown', function (e) {
+    var tag = (e.target && e.target.tagName) || '';
+    if (tag === 'INPUT' || tag === 'TEXTAREA') return;
+
+    if (e.key === 'ArrowLeft') {
+      showStep(currentIndex() - 1);
+    } else if (e.key === 'ArrowRight') {
+      showStep(currentIndex() + 1);
+    }
+  });
+
+  if (sidebarToggle) {
+    sidebarToggle.addEventListener('click', function () {
+      sidebar.classList.add('is-open');
+      sidebarOverlay.classList.add('is-open');
+    });
+  }
+  if (sidebarOverlay) {
+    sidebarOverlay.addEventListener('click', closeMobileSidebar);
+  }
+
+  // Copy-to-clipboard for every code block.
+  Array.prototype.slice.call(document.querySelectorAll('.copy-btn')).forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var wrapper = btn.closest('.code-block-wrapper');
+      var codeEl = wrapper ? wrapper.querySelector('code') : null;
+      if (!codeEl) return;
+
+      var text = codeEl.textContent;
+      var done = function () {
+        var original = btn.textContent;
+        btn.textContent = 'Copié';
+        btn.classList.add('copied');
+        setTimeout(function () {
+          btn.textContent = original;
+          btn.classList.remove('copied');
+        }, 2000);
+      };
+
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(done).catch(function () {
+          fallbackCopy(text);
+          done();
+        });
+      } else {
+        fallbackCopy(text);
+        done();
+      }
+    });
+  });
+
+  function fallbackCopy(text) {
+    var ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.focus();
+    ta.select();
+    try { document.execCommand('copy'); } catch (e) { /* ignore */ }
+    document.body.removeChild(ta);
+  }
+
+  // Initial render.
+  showStep(currentIndex(), { skipHash: true });
+  if (window.location.hash) {
+    // Normalize the hash (e.g. redirect #foo -> #step-1 if invalid).
+    history.replaceState(null, '', '#' + stepIds[currentIndex()]);
+  }
+
+  if (window.Prism) {
+    Prism.highlightAll();
+  }
+})();
+</script>
+
+<!-- Quiz reset buttons - do not modify when authoring a session.
+     Runs before the quiz script, which binds the actual reset to [data-quiz-reset]. -->
+<script>
+(function () {
+  'use strict';
+
+  if (!document.querySelector('.quiz-question')) return;
+
+  var IDLE = 'Réinitialiser les quiz';
+  var ARMED = 'Cliquez encore pour effacer les réponses';
+
+  Array.prototype.slice.call(document.querySelectorAll('[data-quiz-score]')).forEach(function (score) {
+    var line = score.parentElement;
+    if (!line || !line.parentElement) return;
+
+    var row = document.createElement('div');
+    row.className = 'quiz-score-row';
+    line.parentElement.insertBefore(row, line);
+    row.appendChild(line);
+
+    var btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'quiz-reset-btn';
+    btn.setAttribute('data-quiz-reset', '');
+    btn.innerHTML = '<i class="fa-solid fa-rotate-left" aria-hidden="true"></i> <span aria-live="polite">' + IDLE + '</span>';
+    row.appendChild(btn);
+
+    var label = btn.querySelector('span');
+    var timer = null;
+
+    function disarm() {
+      window.clearTimeout(timer);
+      btn.removeAttribute('data-armed');
+      label.textContent = IDLE;
+    }
+
+    // First click arms the button; the second click reaches the quiz script, which resets.
+    btn.addEventListener('click', function (event) {
+      if (btn.getAttribute('data-armed') === 'true') return;
+      event.stopImmediatePropagation();
+      btn.setAttribute('data-armed', 'true');
+      label.textContent = ARMED;
+      timer = window.setTimeout(disarm, 5000);
+    });
+    btn.addEventListener('blur', disarm);
+  });
+})();
+</script>
+
+<!-- Quiz JavaScript - do not modify when authoring a session -->
+<script>
+(function () {
+  'use strict';
+
+  var questions = Array.prototype.slice.call(document.querySelectorAll('.quiz-question'));
+  if (!questions.length) return;
+
+  var storageKey = 'codelab-quiz:' + window.location.pathname;
+
+  function loadState() {
+    try {
+      var raw = window.localStorage.getItem(storageKey);
+      return raw ? JSON.parse(raw) : {};
+    } catch (e) {
+      return {};
+    }
+  }
+
+  function saveState(state) {
+    try {
+      window.localStorage.setItem(storageKey, JSON.stringify(state));
+    } catch (e) {
+      /* localStorage unavailable: the quiz still works without persistence */
+    }
+  }
+
+  var state = loadState();
+
+  function updateScores() {
+    var firstTry = 0;
+    questions.forEach(function (question) {
+      var entry = state[question.id];
+      if (entry && entry.done && entry.tries === 1) firstTry++;
+    });
+    Array.prototype.slice.call(document.querySelectorAll('[data-quiz-score]')).forEach(function (el) {
+      el.textContent = firstTry + ' / ' + questions.length;
+    });
+  }
+
+  questions.forEach(function (question) {
+    var options = Array.prototype.slice.call(question.querySelectorAll('.quiz-option'));
+    var feedback = question.querySelector('.quiz-feedback');
+    var explain = question.querySelector('.quiz-explain');
+    var answer = question.getAttribute('data-answer');
+
+    function showFeedback(text) {
+      if (!feedback) return;
+      feedback.textContent = text;
+      feedback.hidden = false;
+    }
+
+    function finish() {
+      options.forEach(function (option) {
+        option.disabled = true;
+        if (option.getAttribute('data-option') === answer) {
+          option.classList.add('is-correct');
+        }
+      });
+      if (explain) explain.hidden = false;
+    }
+
+    if (state[question.id] && state[question.id].done) {
+      finish();
+      showFeedback('Bonne réponse.');
+    }
+
+    options.forEach(function (option) {
+      option.addEventListener('click', function () {
+        var entry = state[question.id] || { tries: 0, done: false };
+        if (entry.done) return;
+
+        entry.tries += 1;
+
+        if (option.getAttribute('data-option') === answer) {
+          entry.done = true;
+          showFeedback(entry.tries === 1 ? 'Bonne réponse du premier coup.' : 'Bonne réponse.');
+          finish();
+        } else {
+          option.classList.add('is-wrong');
+          option.disabled = true;
+          showFeedback('Pas encore. Relisez la question et réessayez.');
+        }
+
+        state[question.id] = entry;
+        saveState(state);
+        updateScores();
+      });
+    });
+  });
+
+  Array.prototype.slice.call(document.querySelectorAll('[data-quiz-reset]')).forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      state = {};
+      saveState(state);
+      window.location.reload();
+    });
+  });
+
+  updateScores();
+})();
+</script>
+
+<!-- Theme JavaScript - do not modify when authoring a session -->
+<script>
+(function () {
+  'use strict';
+
+  var btn = document.getElementById('theme-toggle');
+  if (!btn) return;
+
+  var root = document.documentElement;
+  var order = ['auto', 'light', 'dark'];
+  var labels = { auto: 'automatique', light: 'clair', dark: 'sombre' };
+  var icons = { auto: 'fa-circle-half-stroke', light: 'fa-sun', dark: 'fa-moon' };
+
+  function current() {
+    var theme = root.getAttribute('data-theme');
+    return theme === 'light' || theme === 'dark' ? theme : 'auto';
+  }
+
+  function apply(theme) {
+    if (theme === 'auto') {
+      root.removeAttribute('data-theme');
+    } else {
+      root.setAttribute('data-theme', theme);
+    }
+    try {
+      if (theme === 'auto') {
+        localStorage.removeItem('codelab-theme');
+      } else {
+        localStorage.setItem('codelab-theme', theme);
+      }
+    } catch (e) {
+      /* storage unavailable: the choice lasts until the page is reloaded */
+    }
+    var next = order[(order.indexOf(theme) + 1) % order.length];
+    btn.querySelector('i').className = 'fa-solid ' + icons[theme];
+    btn.setAttribute('aria-label', 'Thème ' + labels[theme] + '. Passer au thème ' + labels[next]);
+    btn.title = 'Thème : ' + labels[theme];
+  }
+
+  btn.addEventListener('click', function () {
+    apply(order[(order.indexOf(current()) + 1) % order.length]);
+  });
+
+  apply(current());
+})();
+</script>
+
+<!-- Sidebar JavaScript - do not modify when authoring a session -->
+<script>
+(function () {
+  'use strict';
+
+  var btn = document.getElementById('sidebar-collapse');
+  if (!btn) return;
+
+  var root = document.documentElement;
+
+  function apply(collapsed) {
+    root.classList.toggle('sidebar-collapsed', collapsed);
+    var label = collapsed ? 'Afficher le menu des étapes' : 'Masquer le menu des étapes';
+    btn.setAttribute('aria-expanded', collapsed ? 'false' : 'true');
+    btn.setAttribute('aria-label', label);
+    btn.title = label;
+  }
+
+  btn.addEventListener('click', function () {
+    var collapsed = !root.classList.contains('sidebar-collapsed');
+    apply(collapsed);
+    try {
+      if (collapsed) {
+        localStorage.setItem('codelab-sidebar', 'collapsed');
+      } else {
+        localStorage.removeItem('codelab-sidebar');
+      }
+    } catch (e) {
+      /* storage unavailable: the choice lasts until the page is reloaded */
+    }
+  });
+
+  apply(root.classList.contains('sidebar-collapsed'));
+})();
+</script>
+
+</body>
+</html>
