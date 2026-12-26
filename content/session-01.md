@@ -196,7 +196,7 @@ Dans **System configuration**, modifiez :
 
 | Option | Nouvelle valeur |
 | --- | --- |
-| System hostname | `iam-<votre nom>` |
+| System hostname | `iam-<votre nom>` (sans espace ni accent) |
 | System banner | `Bienvenue sur l'OS de <votre nom>` |
 | Root password | un mot de passe de votre choix |
 
@@ -239,7 +239,7 @@ make
 
 Cette fois, la reconstruction ne prend que quelques minutes : Buildroot ne recompile que ce qui a changé.
 
-**Point de contrôle 3 :** au démarrage, vous voyez votre bannière, votre nom d'hôte dans le prompt, et la ligne `[S99bonjour] Système prêt après ... s`. Le mot de passe est demandé. Faites une capture d'écran.
+**Point de contrôle 3 :** au démarrage, vous voyez la ligne `[S99bonjour] Système prêt après ... s`, votre bannière, puis votre nom d'hôte dans l'invite de connexion (`iam-<votre nom> login:`). Le mot de passe est demandé. Une fois connecté, `hostname` affiche aussi votre nom d'hôte. Faites une capture d'écran.
 
 ## Étape 7 : mesurer
 

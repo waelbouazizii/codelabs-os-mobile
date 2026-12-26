@@ -119,7 +119,7 @@ cat /proc/interrupts
 cat /proc/devices
 ```
 
-- `/proc/device-tree` est le device tree reçu de QEMU (c'est ACPI que vous avez retiré au codelab 3).
+- `/proc/device-tree` est le device tree reçu de QEMU. Sur une carte ARM, il joue le rôle qu'ACPI tient sur un PC : c'est pourquoi vous avez pu retirer ACPI au codelab 3.
 - `ls -l` montre la lettre `b` (bloc) ou `c` (caractère), et deux numéros : majeur (le pilote) et mineur (l'instance).
 - `/proc/interrupts` compte les interruptions reçues par chaque périphérique.
 
@@ -167,7 +167,7 @@ echo "Mon premier pilote" > /dev/iam
 cat /dev/iam
 ```
 
-**Point de contrôle 1 :** le compteur augmente à chaque lecture et le message change après l'écriture. Retrouvez `iam` dans `/proc/devices` (famille « misc ») et dans `/sys/class/misc/`.
+**Point de contrôle 1 :** le compteur augmente à chaque lecture et le message change après l'écriture. Dans `ls -l /dev/iam`, le numéro majeur est 10 : c'est celui de la famille « misc » dans `/proc/devices`. Retrouvez aussi `iam` dans `/sys/class/misc/`.
 
 Déchargez-le et observez le message de sortie :
 

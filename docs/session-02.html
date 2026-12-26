@@ -1012,7 +1012,7 @@ make menuconfig</code></pre>
   <pre><code class="language-bash">uname -v
 cat /sys/kernel/realtime 2&gt;/dev/null || echo &quot;pas de noyau RT&quot;</code></pre>
 </div>
-<p class="text-gray-700 leading-relaxed mb-3"><strong>Mesure au repos :</strong></p>
+<p class="text-gray-700 leading-relaxed mb-3"><strong>Mesure au repos (3 fois) :</strong></p>
 <div class="code-block-wrapper">
   <button class="copy-btn" aria-label="Copier la commande">Copier</button>
   <pre><code class="language-bash">cyclictest -m -p 90 -i 1000 -l 10000 -q</code></pre>
@@ -1026,7 +1026,7 @@ cat /sys/kernel/realtime 2&gt;/dev/null || echo &quot;pas de noyau RT&quot;</cod
 <p class="text-gray-700 leading-relaxed mb-3">La sortie ressemble à ceci (vos valeurs seront différentes) :</p>
 <pre><code class="language-none">T: 0 (  123) P:90 I:1000 C:  10000 Min:     45 Act:   80 Avg:   95 Max:    2310</code></pre>
 <p class="text-gray-700 leading-relaxed mb-3">Notez <strong>Min</strong>, <strong>Avg</strong> et <strong>Max</strong> (en microsecondes).</p>
-<p class="text-gray-700 leading-relaxed mb-3"><strong>Mesure sous charge :</strong> dans le même terminal, lancez une charge en arrière-plan, puis refaites la mesure.</p>
+<p class="text-gray-700 leading-relaxed mb-3"><strong>Mesure sous charge (3 fois) :</strong> dans le même terminal, lancez une charge en arrière-plan, puis refaites la mesure.</p>
 <div class="code-block-wrapper">
   <button class="copy-btn" aria-label="Copier la commande">Copier</button>
   <pre><code class="language-bash">while true; do hackbench -g 2 -l 200 &gt; /dev/null 2&gt;&amp;1; done &amp;
@@ -1181,7 +1181,7 @@ periodique other 0 1000 2000
 periodique fifo 80 1000 2000
 kill %1</code></pre>
 </div>
-<p class="text-gray-700 leading-relaxed mb-3"><strong>Point de contrôle 3 :</strong> vous avez 4 résultats de <code class="bg-gray-100 px-1.5 py-0.5 rounded text-sm">periodique</code>. Notez que le système reste utilisable malgré la boucle infinie en priorité 50 : c'est la réserve de 5 % pour les tâches normales (A.2).</p>
+<p class="text-gray-700 leading-relaxed mb-3"><strong>Point de contrôle 3 :</strong> vous avez 4 résultats de <code class="bg-gray-100 px-1.5 py-0.5 rounded text-sm">periodique</code>. Notez que le système reste utilisable, quoique très lent, malgré la boucle infinie en priorité 50 : c'est la réserve de 5 % pour les tâches normales (A.2). Votre carte n'a qu'un seul cœur, la boucle prend donc les 95 % restants.</p>
 
 </div>
 </section>

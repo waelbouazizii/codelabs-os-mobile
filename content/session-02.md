@@ -148,7 +148,7 @@ uname -v
 cat /sys/kernel/realtime 2>/dev/null || echo "pas de noyau RT"
 ```
 
-**Mesure au repos :**
+**Mesure au repos (3 fois) :**
 
 ```bash
 cyclictest -m -p 90 -i 1000 -l 10000 -q
@@ -167,7 +167,7 @@ T: 0 (  123) P:90 I:1000 C:  10000 Min:     45 Act:   80 Avg:   95 Max:    2310
 
 Notez **Min**, **Avg** et **Max** (en microsecondes).
 
-**Mesure sous charge :** dans le même terminal, lancez une charge en arrière-plan, puis refaites la mesure.
+**Mesure sous charge (3 fois) :** dans le même terminal, lancez une charge en arrière-plan, puis refaites la mesure.
 
 ```bash
 while true; do hackbench -g 2 -l 200 > /dev/null 2>&1; done &
@@ -290,7 +290,7 @@ periodique fifo 80 1000 2000
 kill %1
 ```
 
-**Point de contrôle 3 :** vous avez 4 résultats de `periodique`. Notez que le système reste utilisable malgré la boucle infinie en priorité 50 : c'est la réserve de 5 % pour les tâches normales (A.2).
+**Point de contrôle 3 :** vous avez 4 résultats de `periodique`. Notez que le système reste utilisable, quoique très lent, malgré la boucle infinie en priorité 50 : c'est la réserve de 5 % pour les tâches normales (A.2). Votre carte n'a qu'un seul cœur, la boucle prend donc les 95 % restants.
 
 ## Dépannage
 

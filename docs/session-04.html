@@ -986,7 +986,7 @@ cat /proc/interrupts
 cat /proc/devices</code></pre>
 </div>
 <ul class="list-disc pl-6 space-y-1 text-gray-700 mb-3">
-<li><code class="bg-gray-100 px-1.5 py-0.5 rounded text-sm">/proc/device-tree</code> est le device tree reçu de QEMU (c'est ACPI que vous avez retiré au codelab 3).</li>
+<li><code class="bg-gray-100 px-1.5 py-0.5 rounded text-sm">/proc/device-tree</code> est le device tree reçu de QEMU. Sur une carte ARM, il joue le rôle qu'ACPI tient sur un PC : c'est pourquoi vous avez pu retirer ACPI au codelab 3.</li>
 <li><code class="bg-gray-100 px-1.5 py-0.5 rounded text-sm">ls -l</code> montre la lettre <code class="bg-gray-100 px-1.5 py-0.5 rounded text-sm">b</code> (bloc) ou <code class="bg-gray-100 px-1.5 py-0.5 rounded text-sm">c</code> (caractère), et deux numéros : majeur (le pilote) et mineur (l'instance).</li>
 <li><code class="bg-gray-100 px-1.5 py-0.5 rounded text-sm">/proc/interrupts</code> compte les interruptions reçues par chaque périphérique.</li>
 </ul>
@@ -1039,7 +1039,7 @@ cat /dev/iam
 echo &quot;Mon premier pilote&quot; &gt; /dev/iam
 cat /dev/iam</code></pre>
 </div>
-<p class="text-gray-700 leading-relaxed mb-3"><strong>Point de contrôle 1 :</strong> le compteur augmente à chaque lecture et le message change après l'écriture. Retrouvez <code class="bg-gray-100 px-1.5 py-0.5 rounded text-sm">iam</code> dans <code class="bg-gray-100 px-1.5 py-0.5 rounded text-sm">/proc/devices</code> (famille « misc ») et dans <code class="bg-gray-100 px-1.5 py-0.5 rounded text-sm">/sys/class/misc/</code>.</p>
+<p class="text-gray-700 leading-relaxed mb-3"><strong>Point de contrôle 1 :</strong> le compteur augmente à chaque lecture et le message change après l'écriture. Dans <code class="bg-gray-100 px-1.5 py-0.5 rounded text-sm">ls -l /dev/iam</code>, le numéro majeur est 10 : c'est celui de la famille « misc » dans <code class="bg-gray-100 px-1.5 py-0.5 rounded text-sm">/proc/devices</code>. Retrouvez aussi <code class="bg-gray-100 px-1.5 py-0.5 rounded text-sm">iam</code> dans <code class="bg-gray-100 px-1.5 py-0.5 rounded text-sm">/sys/class/misc/</code>.</p>
 <p class="text-gray-700 leading-relaxed mb-3">Déchargez-le et observez le message de sortie :</p>
 <div class="code-block-wrapper">
   <button class="copy-btn" aria-label="Copier la commande">Copier</button>

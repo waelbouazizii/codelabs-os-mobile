@@ -5,7 +5,7 @@
 **Durée estimée :** 1 h de lecture + 3 h 30 de pratique
 **Rendu :** jeudi 28/01 avant 23h59
 
-**Prérequis :** les codelabs 1 et 2 sont terminés (noyau PREEMPT_RT, overlay `overlay-iam`, fragment `rt.fragment`). Android Studio est installé avec un émulateur (celui du cours React Native convient).
+**Prérequis :** les codelabs 1 et 2 sont terminés (noyau PREEMPT_RT, overlay `overlay-iam`, fragment `rt.fragment`). Android Studio est installé avec un émulateur (celui de votre cours de développement Android convient).
 
 > **À lancer à la maison avant le 22/01 :** l'étape 2 recompile le noyau (15 à 30 min).
 
@@ -235,7 +235,7 @@ mange-memoire 200
 dmesg | tail -n 15
 ```
 
-Le programme est tué. Dans `dmesg`, repérez la ligne `Out of memory: Killed process` et notez le score affiché.
+Le programme est tué. Dans `dmesg`, repérez la ligne `Out of memory: Killed process` et notez la mémoire occupée (`anon-rss`) et l'`oom_score_adj` affichés.
 
 **Expérience 2 : choisir la victime.** Lancez deux programmes identiques en arrière-plan, et rendez le second « sacrifiable » :
 
@@ -275,7 +275,7 @@ free -m
 cat /proc/swaps
 ```
 
-Refaites maintenant l'allocation qui avait échoué à l'étape 4, puis une plus grande :
+Demandez maintenant 150 Mo, plus que la RAM de la carte : sans zRAM, ce programme aurait été tué.
 
 ```bash
 mange-memoire 150 20 &

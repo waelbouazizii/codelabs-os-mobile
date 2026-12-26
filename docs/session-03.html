@@ -778,7 +778,7 @@
 <div class="md-card p-6">
 <h3 class="text-xl font-medium mb-3 flex items-center gap-2"><i class="fa-solid fa-flag text-brand" aria-hidden="true"></i> Objectifs et organisation</h3>
 <p class="text-gray-700 leading-relaxed mb-3"><strong>Module :</strong> Systèmes d'exploitation mobiles, IAM 1 <strong>Séance :</strong> vendredi 22/01 (DS de 08h30 à 09h30, puis cours ; atelier 10h10, Labo 9) <strong>Durée estimée :</strong> 1 h de lecture + 3 h 30 de pratique <strong>Rendu :</strong> jeudi 28/01 avant 23h59</p>
-<p class="text-gray-700 leading-relaxed mb-3"><strong>Prérequis :</strong> les codelabs 1 et 2 sont terminés (noyau PREEMPT_RT, overlay <code class="bg-gray-100 px-1.5 py-0.5 rounded text-sm">overlay-iam</code>, fragment <code class="bg-gray-100 px-1.5 py-0.5 rounded text-sm">rt.fragment</code>). Android Studio est installé avec un émulateur (celui du cours React Native convient).</p>
+<p class="text-gray-700 leading-relaxed mb-3"><strong>Prérequis :</strong> les codelabs 1 et 2 sont terminés (noyau PREEMPT_RT, overlay <code class="bg-gray-100 px-1.5 py-0.5 rounded text-sm">overlay-iam</code>, fragment <code class="bg-gray-100 px-1.5 py-0.5 rounded text-sm">rt.fragment</code>). Android Studio est installé avec un émulateur (celui de votre cours de développement Android convient).</p>
 <div class="border-l-4 border-blue-500 bg-blue-50 p-4 rounded flex gap-3 my-4"><i class="fa-solid fa-circle-info text-blue-500 mt-1" aria-hidden="true"></i><div class="text-sm text-gray-800"><p class="text-gray-700 leading-relaxed mb-3"><strong>À lancer à la maison avant le 22/01 :</strong> l'étape 2 recompile le noyau (15 à 30 min).</p></div></div>
 
 </div>
@@ -1139,7 +1139,7 @@ make</code></pre>
   <pre><code class="language-bash">mange-memoire 200
 dmesg | tail -n 15</code></pre>
 </div>
-<p class="text-gray-700 leading-relaxed mb-3">Le programme est tué. Dans <code class="bg-gray-100 px-1.5 py-0.5 rounded text-sm">dmesg</code>, repérez la ligne <code class="bg-gray-100 px-1.5 py-0.5 rounded text-sm">Out of memory: Killed process</code> et notez le score affiché.</p>
+<p class="text-gray-700 leading-relaxed mb-3">Le programme est tué. Dans <code class="bg-gray-100 px-1.5 py-0.5 rounded text-sm">dmesg</code>, repérez la ligne <code class="bg-gray-100 px-1.5 py-0.5 rounded text-sm">Out of memory: Killed process</code> et notez la mémoire occupée (<code class="bg-gray-100 px-1.5 py-0.5 rounded text-sm">anon-rss</code>) et l'<code class="bg-gray-100 px-1.5 py-0.5 rounded text-sm">oom_score_adj</code> affichés.</p>
 <p class="text-gray-700 leading-relaxed mb-3"><strong>Expérience 2 : choisir la victime.</strong> Lancez deux programmes identiques en arrière-plan, et rendez le second « sacrifiable » :</p>
 <div class="code-block-wrapper">
   <button class="copy-btn" aria-label="Copier la commande">Copier</button>
@@ -1178,7 +1178,7 @@ swapon /dev/zram0
 free -m
 cat /proc/swaps</code></pre>
 </div>
-<p class="text-gray-700 leading-relaxed mb-3">Refaites maintenant l'allocation qui avait échoué à l'étape 4, puis une plus grande :</p>
+<p class="text-gray-700 leading-relaxed mb-3">Demandez maintenant 150 Mo, plus que la RAM de la carte : sans zRAM, ce programme aurait été tué.</p>
 <div class="code-block-wrapper">
   <button class="copy-btn" aria-label="Copier la commande">Copier</button>
   <pre><code class="language-bash">mange-memoire 150 20 &amp;
